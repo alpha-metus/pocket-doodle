@@ -1,4 +1,4 @@
-# Pocket Doodle
+﻿# Pocket Doodle
 
 A multiplayer draw-and-guess game built phone-first.
 
@@ -6,7 +6,7 @@ A multiplayer draw-and-guess game built phone-first.
 
 ## Put it online permanently
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/KwinBee-Admin/pocket-doodle)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/alpha-metus/pocket-doodle)
 
 Render's free plan runs the server (WebSockets included) using [`render.yaml`](render.yaml). Every push to `main` redeploys it. The site's own address becomes the invite link automatically.
 
@@ -19,7 +19,7 @@ npm install
 npm run online
 ```
 
-`npm run online` starts the game and opens a free Cloudflare link (`https://….trycloudflare.com`) that **works from anywhere**, including mobile data and other Wi-Fi networks. It's printed in the window with a QR code. Create a room and the lobby's invite link and QR code use that online link automatically.
+`npm run online` starts the game and opens a free Cloudflare link (`https://â€¦.trycloudflare.com`) that **works from anywhere**, including mobile data and other Wi-Fi networks. It's printed in the window with a QR code. Create a room and the lobby's invite link and QR code use that online link automatically.
 
 - The link works only while that window stays open, so keep this computer on and awake.
 - You get a **new link each time** you start it, so share the room's invite again after a restart.
@@ -27,7 +27,7 @@ npm run online
 
 Use `npm start` for same-Wi-Fi only (no online link). It prints `http://192.168.x.x:3000` for phones on your network.
 
-For a permanent link that doesn't need your computer on, deploy this folder to any Node host (Render, Railway, Fly.io…). It reads `PORT` from the environment; set `PUBLIC_URL` to the site's address so invites use it.
+For a permanent link that doesn't need your computer on, deploy this folder to any Node host (Render, Railway, Fly.ioâ€¦). It reads `PORT` from the environment; set `PUBLIC_URL` to the site's address so invites use it.
 
 Over https you also get the native share sheet and the "keep screen awake" feature.
 
@@ -38,9 +38,9 @@ Over https you also get the native share sheet and the "keep screen awake" featu
 - **Big tap targets.** 18-colour palette, brush / eraser / fill / size / undo / clear, and word choices as large buttons.
 - **The keyboard stays open after sending a guess**, with no autocorrect or auto-capitals messing up guesses.
 - **Survives lock screen and app switching.** It reconnects automatically and you keep your seat, score and turn for 2 minutes. A host who reloads stays host.
-- **The drawing is the same on every screen size** because all phones share one 800×600 coordinate space.
+- **The drawing is the same on every screen size** because all phones share one 800Ã—600 coordinate space.
 - **Portrait and landscape layouts.** Landscape puts the board on the left and tools/chat on the right.
-- **Feedback:** vibration on your turn and on a correct guess (Android), small sound effects (mute in the ⋮ menu), "so close!" hints for near-misses, and emoji reactions instead of typing.
+- **Feedback:** vibration on your turn and on a correct guess (Android), small sound effects (mute in the â‹® menu), "so close!" hints for near-misses, and emoji reactions instead of typing.
 - **Installable:** "Add to Home Screen" opens it full-screen like an app.
 
 ## Game rules
