@@ -35,6 +35,29 @@ const session = {
   set(v) { try { v ? sessionStorage.setItem('pd-session', JSON.stringify(v)) : sessionStorage.removeItem('pd-session'); } catch { /* ignore */ } },
 };
 
+// Every word this phone has seen (as choices or as the answer), so the server can avoid
+// repeating them in future games, new rooms, or after the server restarts.
+const SEEN_KEY = 'pd-seen';
+const SEEN_MAX = 4000;
+const seenWords = (() => {
+  const list = store.get(SEEN_KEY, []);
+  return new Set(Array.isArray(list) ? list.slice(-SEEN_MAX) : []);
+})();
+function rememberWords(words) {
+  let changed = false;
+  for (const raw of words) {
+    if (!raw) continue;
+    const k = String(raw).toLowerCase();
+    if (seenWords.has(k)) continue;
+    seenWords.add(k);
+    changed = true;
+  }
+  if (!changed) return;
+  while (seenWords.size > SEEN_MAX) seenWords.delete(seenWords.values().next().value);
+  store.set(SEEN_KEY, [...seenWords]);
+}
+const seenList = () => [...seenWords];
+
 const S = {
   ws: null, open: false, queue: [], retry: 0, retryTimer: null,
   state: null, you: null, ops: [], offset: 0,
@@ -76,7 +99,7 @@ function connect() {
     S.retry = 0;
     updateConn();
     const s = session.get();
-    if (s) ws.send(JSON.stringify({ type: 'rejoin', code: s.code, token: s.token }));
+    if (s) ws.send(JSON.stringify({ type: 'rejoin', code: s.code, token: s.token, seen: seenList() }));
     const q = S.queue;
     S.queue = [];
     q.forEach((m) => ws.send(JSON.stringify(m)));
@@ -177,6 +200,7 @@ function applyState(m) {
 }
 
 function feedback(prev, cur) {
+  rememberWords([...(cur.choices || []), cur.word, cur.lastTurn && cur.lastTurn.word]);
   const me = cur.players.find((p) => p.id === cur.you);
   const pm = prev && prev.players.find((p) => p.id === cur.you);
   if (cur.phase === 'choosing' && cur.drawerId === cur.you && !(prev && prev.phase === 'choosing' && prev.drawerId === cur.you)) {
@@ -248,7 +272,7 @@ function joinRoom(code) {
   if (code.length !== 4) { toast('Room codes have 4 letters'); $('#code-input').focus(); return; }
   setBusy(true);
   session.set(null);
-  send({ type: 'join', code, name, avatar: S.avatar }, true);
+  send({ type: 'join', code, name, avatar: S.avatar, seen: seenList() }, true);
 }
 
 $('#avatar-btn').addEventListener('click', () => {
@@ -263,7 +287,7 @@ $('#create-btn').addEventListener('click', () => {
   if (!name) return;
   setBusy(true);
   session.set(null);
-  send({ type: 'create', name, avatar: S.avatar }, true);
+  send({ type: 'create', name, avatar: S.avatar, seen: seenList() }, true);
 });
 $('#join-btn').addEventListener('click', () => joinRoom($('#code-input').value));
 $('#join-invite-btn').addEventListener('click', () => joinRoom(inviteCode));

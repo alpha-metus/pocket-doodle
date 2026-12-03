@@ -27,6 +27,7 @@ const CANVAS_H = 600;
 const MAX_OPS = 4000;
 const MAX_POINTS_PER_TURN = 80000;
 const LOG_SIZE = 40;
+const SEEN_LIMIT = 4000; // how many past words each phone can tell us about
 const REACTIONS = ['👍', '😂', '🔥', '😮', '❤️', '👎'];
 const LIMITS = { rounds: [1, 10], drawTime: [30, 240], wordChoices: [1, 5], hints: [0, 5] };
 const DEFAULT_SETTINGS = { rounds: 3, drawTime: 80, wordChoices: 3, hints: 2, customWords: [], customOnly: false };
@@ -193,7 +194,7 @@ function createRoom() {
     code: makeCode(), hostId: null, players: new Map(), phase: 'lobby', round: 0,
     settings: { ...DEFAULT_SETTINGS }, queue: [], drawerId: null, choices: [], word: '',
     revealed: new Set(), endsAt: null, duration: null, timers: [], ops: [], pointCount: 0,
-    turnGains: {}, guessCount: 0, usedWords: new Set(), lastTurn: null, log: [],
+    turnGains: {}, guessCount: 0, usedWords: new Set(), deck: [], deckKey: null, lastTurn: null, log: [],
   };
   rooms.set(room.code, room);
   return room;
@@ -207,23 +208,64 @@ function setPhase(room, phase, seconds) {
   room.endsAt = seconds ? Date.now() + seconds * 1000 : null;
 }
 
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Words are dealt from a shuffled deck per room, skipping anything this room has already
+// dealt and anything any player's phone remembers seeing (in earlier games or other rooms).
+// Only when the whole library is used up does it relax those rules.
 function pickWords(room, n) {
-  const seen = new Set();
-  const dedupe = (list) => list.filter((w) => { const k = w.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
   const custom = room.settings.customWords;
-  const pool = dedupe(room.settings.customOnly && custom.length >= n ? custom : custom.concat(DEFAULT_WORDS));
-  let fresh = pool.filter((w) => !room.usedWords.has(w.toLowerCase()));
-  if (fresh.length < n) { room.usedWords.clear(); fresh = pool.slice(); }
-  const out = [];
-  while (out.length < n && fresh.length) out.push(fresh.splice(crypto.randomInt(fresh.length), 1)[0]);
+  const useCustomOnly = room.settings.customOnly && custom.length >= n;
+  const poolKey = (useCustomOnly ? 'only:' : 'mix:') + custom.join('|');
+  if (room.deckKey !== poolKey) {
+    const seen = new Set();
+    const source = useCustomOnly ? custom : custom.concat(DEFAULT_WORDS);
+    room.deck = shuffle(source.filter((w) => { const k = w.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }));
+    room.deckKey = poolKey;
+  }
+  const playerSeen = [...room.players.values()].map((p) => p.seen);
+  const tries = [
+    (k) => room.usedWords.has(k) || playerSeen.some((s) => s.has(k)), // brand new for everyone here
+    (k) => room.usedWords.has(k),                                        // at least new in this room
+  ];
+  for (const blocked of tries) {
+    const out = room.deck.filter((w) => !blocked(w.toLowerCase())).slice(0, n);
+    if (out.length === n) return deal(room, out);
+  }
+  // Whole library used up in this room: start a fresh shuffle.
+  room.usedWords.clear();
+  shuffle(room.deck);
+  return deal(room, room.deck.slice(0, n));
+}
+
+function deal(room, words) {
+  for (const w of words) room.usedWords.add(w.toLowerCase());
+  // Move dealt words to the back so the next deal looks at fresh ones first.
+  const dealt = new Set(words);
+  room.deck = room.deck.filter((w) => !dealt.has(w)).concat(words);
+  return words;
+}
+
+function cleanSeen(list) {
+  const out = new Set();
+  if (!Array.isArray(list)) return out;
+  for (const w of list.slice(-SEEN_LIMIT)) {
+    const k = cleanText(w, 30).toLowerCase();
+    if (k) out.add(k);
+  }
   return out;
 }
 
 function startGame(room) {
   clearTimers(room);
   for (const p of room.players.values()) { p.score = 0; p.guessed = false; }
-  room.round = 1;
-  room.usedWords = new Set();
+  room.round = 1; // usedWords is kept on purpose: "Play again" must not repeat words
   room.queue = [...room.players.keys()];
   sysMsg(room, 'Game started — good luck!');
   nextTurn(room);
@@ -459,6 +501,7 @@ function addPlayer(room, ws, msg) {
   const p = {
     id: newId(), token: newToken(), name: cleanName(msg.name), avatar: cleanAvatar(msg.avatar),
     score: 0, guessed: false, connected: true, ws: null, leaveTimer: null, lastChat: 0, chatTokens: 6, lastReact: 0,
+    seen: cleanSeen(msg.seen),
   };
   room.players.set(p.id, p);
   if (!room.hostId) room.hostId = p.id;
@@ -539,6 +582,7 @@ function handle(ws, msg) {
       const p = room && [...room.players.values()].find((q) => q.token === msg.token);
       if (!p) return send({ ws }, { type: 'rejoinFailed' });
       const wasAway = !p.connected;
+      if (Array.isArray(msg.seen)) for (const k of cleanSeen(msg.seen)) p.seen.add(k);
       attach(ws, room, p);
       welcome(room, p);
       if (wasAway) broadcastState(room); else send(p, snapshot(room, p));
@@ -629,7 +673,7 @@ const server = http.createServer((req, res) => {
   });
 });
 
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024 });
 wss.on('connection', (ws) => {
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
