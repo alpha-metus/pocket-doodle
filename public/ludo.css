@@ -1,0 +1,137 @@
+/* Pocket Ludo — extends style.css (shared buttons, home, lobby, sheets). */
+:root {
+  --c0: #e5484d; --c1: #22a861; --c2: #f2b705; --c3: #3a7bf0;
+}
+
+/* ---------- home ---------- */
+.why h3 { margin: 0 0 8px; font-size: 16px; }
+.why ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--muted); }
+.why b { color: var(--text); }
+
+/* ---------- lobby ---------- */
+.add-bot { width: 100%; margin-top: 8px; }
+.pcard .seat-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.pcard .tag { font-size: 11px; color: var(--muted); }
+.fair-card { margin-top: 12px; }
+.fair-card p { margin: 6px 0 0; }
+.fair-head { font-size: 15px; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; background: var(--bg); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+
+/* ---------- game layout ---------- */
+#screen-game { flex-direction: column; position: relative; padding: var(--st) var(--sr) var(--sb) var(--sl); }
+.topbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; min-height: 52px; }
+.fair-btn {
+  border: 0; background: #1f5a3d; color: #b9f5d2; font-weight: 700; font-size: 14px;
+  padding: 8px 12px; border-radius: 999px; min-height: 40px;
+}
+.room-chip { flex: 1; text-align: center; font-weight: 800; letter-spacing: 3px; color: var(--muted); font-size: 14px; }
+
+.lmain { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.lstage { flex: 0 0 auto; min-height: 0; display: flex; justify-content: center; padding: 0 6px; }
+.board-box { position: relative; width: 300px; height: 300px; }
+#lboard { display: block; width: 100%; height: 100%; border-radius: 14px; box-shadow: 0 6px 22px rgba(0,0,0,.4); background: #fff; touch-action: manipulation; }
+.lside { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 8px 8px; }
+
+body.landscape .lmain { flex-direction: row; padding: 0 8px 8px; }
+body.landscape .lstage { flex: 1 1 auto; align-items: center; padding: 0; }
+body.landscape .lside { flex: 0 0 clamp(240px, 36vw, 380px); padding: 0; justify-content: center; }
+
+/* ---------- board ---------- */
+.cell { fill: #fff; stroke: #c9c6dc; stroke-width: .04; }
+.star { font-size: .62px; fill: #9a96b8; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.arrow { font-size: .6px; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-weight: 900; }
+.yard-inner { fill: #fff; }
+.spot { stroke-width: .06; fill-opacity: .25; }
+
+.tok { transition: transform .12s linear; cursor: pointer; }
+.tok.slow { transition: transform .35s ease-out; }
+.tok .body { stroke: #fff; stroke-width: .07; }
+.tok .ring { fill: none; stroke: #1d1b3a; stroke-width: .09; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.tok .core { fill: rgba(255,255,255,.55); }
+.tok .hit { fill: transparent; }
+.tok.can .ring { opacity: 1; animation: glow .8s ease-in-out infinite alternate; }
+.tok.can .body { filter: drop-shadow(0 0 .12px #000); }
+@keyframes glow { from { transform: scale(.92); } to { transform: scale(1.18); } }
+.tok.left { display: none; }
+.dest { fill: none; stroke-width: .07; stroke-dasharray: .15 .1; opacity: .9; pointer-events: none; }
+
+/* ---------- seats ---------- */
+.seats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; flex: none; }
+.seat {
+  display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 12px; padding: 6px 8px;
+  border-left: 5px solid var(--sc); min-width: 0; position: relative; transition: background .2s;
+}
+.seat.turn { background: var(--panel2); box-shadow: 0 0 0 2px var(--sc); }
+.seat .av { font-size: 22px; flex: none; }
+.seat .meta { min-width: 0; line-height: 1.15; flex: 1; }
+.seat .nm { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat.me .nm::after { content: " (you)"; color: var(--muted); font-weight: 600; }
+.seat.gone { opacity: .4; }
+.seat .place { font-size: 18px; flex: none; }
+
+/* ---------- turn panel & dice ---------- */
+.turn-panel { flex: none; display: flex; align-items: center; gap: 12px; background: var(--panel); border-radius: 16px; padding: 10px; }
+.die {
+  width: 76px; height: 76px; flex: none; border-radius: 18px; border: 0; background: #fff;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.12), 0 0 0 4px var(--dc, var(--line));
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 11px; gap: 2px;
+}
+.die i { display: block; width: 14px; height: 14px; margin: auto; border-radius: 50%; background: #1d1b3a; visibility: hidden; }
+.die i.on { visibility: visible; }
+.die.mine { animation: nudge 1.1s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.die.rolling { animation: tumble .45s ease-out; }
+@keyframes tumble { 0% { transform: rotate(0) scale(.85); } 60% { transform: rotate(250deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
+.die:disabled { opacity: 1; }
+.die.idle { opacity: .55; }
+.die { position: relative; }
+.die.ready i { visibility: hidden; }
+.die.ready::after {
+  content: "ROLL"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-weight: 900; font-size: 17px; letter-spacing: 1px; color: #1d1b3a;
+}
+body.compact .die.ready::after { font-size: 14px; }
+.turn-text { flex: 1; min-width: 0; }
+.turn-title { font-weight: 800; font-size: 18px; line-height: 1.2; }
+.turn-sub { font-size: 13px; margin-top: 2px; min-height: 17px; }
+.tbar { height: 6px; border-radius: 3px; background: var(--panel2); margin-top: 8px; overflow: hidden; }
+.tbar div { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .25s linear; }
+.tbar.urgent div { background: var(--hot); }
+
+.react-row { margin-top: auto; }
+.feed { flex: 0 1 auto; min-height: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.feed div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed div:last-child { color: var(--text); font-weight: 600; }
+.feed .ev-hit:last-child, .feed .ev-warn:last-child { color: #ff9b9b; }
+.feed .ev-win:last-child, .feed .ev-home:last-child { color: var(--good); }
+.react-row { flex: none; display: flex; justify-content: space-between; gap: 4px; }
+.react-row button { flex: 1; height: 44px; border: 0; border-radius: 12px; background: var(--panel); font-size: 22px; }
+.react-row button:active { transform: scale(.92); background: var(--panel2); }
+
+.reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 14px; }
+.floaty { position: absolute; bottom: 0; font-size: 34px; animation: floatUp 2.2s ease-out forwards; }
+
+/* ---------- sheets ---------- */
+.fair-sheet { text-align: left; }
+.fair-sheet h2 { text-align: center; }
+.fair-sheet p { margin: 6px 0; font-size: 14px; color: var(--muted); }
+.fair-sheet .btn { margin-top: 12px; }
+.stat-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.stat-table th, .stat-table td { padding: 5px 2px; text-align: center; }
+.stat-table th:first-child, .stat-table td:first-child { text-align: left; }
+.stat-table tr + tr td { border-top: 1px solid var(--line); }
+.stat-table .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.verify-box { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; text-align: left; font-size: 14px; }
+.verify-box.ok { box-shadow: inset 0 0 0 2px var(--good); }
+.verify-box.bad { box-shadow: inset 0 0 0 2px var(--hot); }
+.verify-box b { display: block; margin-bottom: 4px; }
+.verify-box ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
+.podium .pod .sw { width: 14px; height: 14px; border-radius: 50%; }
+
+/* Short phones: tighten everything so the board stays big. */
+body.compact .topbar { min-height: 44px; }
+body.compact .die { width: 62px; height: 62px; padding: 9px; border-radius: 15px; }
+body.compact .die i { width: 11px; height: 11px; }
+body.compact .react-row button { height: 38px; font-size: 19px; }
+body.compact .turn-title { font-size: 16px; }

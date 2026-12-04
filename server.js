@@ -11,6 +11,7 @@ const { spawn } = require('child_process');
 const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 const DEFAULT_WORDS = require('./words');
+const { createLudo } = require('./ludo-server');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -663,7 +664,7 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  const rel = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
+  const rel = url.pathname === '/' ? '/index.html' : url.pathname === '/ludo' ? '/ludo.html' : decodeURIComponent(url.pathname);
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
@@ -673,7 +674,16 @@ const server = http.createServer((req, res) => {
   });
 });
 
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024 });
+// Two games share one server: Pocket Doodle at /ws and Pocket Ludo at /ludo-ws.
+const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
+const ludo = createLudo();
+server.on('upgrade', (req, socket, head) => {
+  let pathname = '';
+  try { pathname = new URL(req.url, 'http://localhost').pathname; } catch { /* bad url */ }
+  const target = pathname === '/ws' ? wss : pathname === '/ludo-ws' ? ludo.wss : null;
+  if (!target) return socket.destroy();
+  target.handleUpgrade(req, socket, head, (ws) => target.emit('connection', ws, req));
+});
 wss.on('connection', (ws) => {
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
@@ -735,7 +745,7 @@ function startTunnel() {
 
 server.listen(PORT, () => {
   console.log(`\n  Pocket Doodle is running!\n`);
-  console.log(`  On this computer:  http://localhost:${PORT}`);
+  console.log(`  On this computer:  http://localhost:${PORT}   (Ludo: /ludo)`);
   for (const u of lanUrls()) console.log(`  On your phone:     ${u}   (same Wi-Fi)`);
   if (publicUrl) console.log(`  Online:            ${publicUrl}`);
   console.log('');

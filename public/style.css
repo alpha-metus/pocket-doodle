@@ -97,6 +97,12 @@ input, textarea { font: inherit; -webkit-user-select: text; user-select: text; }
 .join-row { display: flex; gap: 10px; width: 100%; }
 .code-field { text-transform: uppercase; letter-spacing: 6px; font-weight: 800; text-align: center; }
 .join-row .btn { flex: none; min-width: 88px; }
+.other-game {
+  display: block; text-align: center; color: var(--muted); text-decoration: none; padding: 14px 12px;
+  border: 2px dashed var(--line); border-radius: var(--radius); font-size: 15px;
+}
+.other-game b { color: var(--accent); }
+.other-game:active { background: var(--panel); }
 
 /* ---------- lobby ---------- */
 #screen-lobby { flex-direction: column; }
