@@ -792,7 +792,25 @@ function startTunnel() {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { stop(); process.exit(0); });
 }
 
+// ---------- keep awake on Render's free plan ----------
+// Render puts a free server to sleep after 15 minutes with no visitors, and the next visitor
+// then waits about a minute on a page that looks stuck. Visiting our own public address every
+// 10 minutes counts as a visitor, so it never sleeps. One always-on free service uses about
+// 744 of the 750 free hours a month. Set KEEP_AWAKE=0 to turn this off.
+function keepAwake() {
+  const base = process.env.RENDER_EXTERNAL_URL;
+  if (!base || process.env.KEEP_AWAKE === '0') return;
+  const https = require('https');
+  const ping = () => {
+    const req = https.get(base.replace(/\/$/, '') + '/healthz', { timeout: 30000 }, (res) => res.resume());
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => { /* try again next time */ });
+  };
+  setInterval(ping, 10 * 60 * 1000).unref();
+}
+
 server.listen(PORT, () => {
+  keepAwake();
   console.log(`\n  Pocket Doodle is running!\n`);
   console.log(`  On this computer:  http://localhost:${PORT}   (Ludo: /ludo)`);
   for (const u of lanUrls()) console.log(`  On your phone:     ${u}   (same Wi-Fi)`);

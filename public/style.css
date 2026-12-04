@@ -336,6 +336,7 @@ body.landscape .tool { height: 38px; }
 .conn {
   position: absolute; top: calc(8px + var(--st)); left: 50%; transform: translateX(-50%); z-index: 40;
   background: var(--hot); color: #fff; font-weight: 700; padding: 6px 14px; border-radius: 999px; font-size: 14px;
+  max-width: 90%; width: max-content; text-align: center;
 }
 .toast {
   position: absolute; left: 50%; bottom: calc(90px + var(--sb)); transform: translateX(-50%); z-index: 50;

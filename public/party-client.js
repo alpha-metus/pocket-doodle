@@ -174,9 +174,19 @@ window.Party = (cfg) => {
   }
   function send(m, queueIfClosed = false) {
     if (S.open && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m));
-    else if (queueIfClosed) { S.queue.push(m); connect(); }
+    else if (queueIfClosed) { S.queue.push(m); connect(); updateConn(); }
   }
-  function updateConn() { $('#conn').hidden = S.open || (!S.state && !session.get()); }
+  // Shown while we wait for the server. A free server that was asleep takes up to a minute
+  // to answer, so after a few seconds say so instead of looking stuck.
+  let slowTimer = 0;
+  function updateConn() {
+    const waiting = !S.open && !!(S.state || session.get() || S.queue.length);
+    $('#conn').hidden = !waiting;
+    if (!waiting) { clearTimeout(slowTimer); slowTimer = 0; return; }
+    if (slowTimer) return;
+    $('#conn').textContent = S.state ? 'Reconnecting…' : 'Connecting…';
+    slowTimer = setTimeout(() => { $('#conn').textContent = 'Waking the server… up to a minute'; }, 4000);
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       if (!S.ws || S.ws.readyState > 1) { S.retry = 0; connect(); }
