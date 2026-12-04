@@ -435,6 +435,18 @@ function renderLobby(st) {
 }
 
 // ---------- game screen ----------
+// Shrinks the word blanks until they fit beside the letter count.
+function fitHint() {
+  const blanks = $('#word .blanks');
+  if (!blanks) return;
+  blanks.style.fontSize = '';
+  blanks.style.letterSpacing = '';
+  const over = () => blanks.scrollWidth > blanks.clientWidth + 1;
+  let size = parseFloat(getComputedStyle(blanks).fontSize);
+  const shrinkTo = (min) => { while (over() && size > min) blanks.style.fontSize = --size + 'px'; };
+  shrinkTo(12);
+  if (over()) { blanks.style.letterSpacing = '.18em'; shrinkTo(8); } // very long answers on small phones
+}
 function renderGame(st) {
   const isDrawer = st.drawerId === st.you;
   const drawer = player(st.drawerId);
@@ -457,10 +469,15 @@ function renderGame(st) {
       wordEl.classList.add('known');
       wordEl.textContent = st.word;
     } else if (st.hint) {
+      // Blanks shrink to fit the screen; the letter count sits beside them and is never cut off.
       wordEl.classList.add('hint');
-      wordEl.textContent = Array.from(st.hint).map((c) => (c === ' ' ? ' ' : c)).join(' ');
-      const lens = st.hint.split(' ').map((w) => Array.from(w).length).join(' ');
-      wordEl.append(el('span', 'len', lens));
+      const words = st.hint.split(' ');
+      const blanks = el('span', 'blanks', words.join('\u2002'));
+      const lens = words.map((w) => Array.from(w).length);
+      const count = el('span', 'len', lens.join('\u202F+\u202F'));
+      count.setAttribute('aria-label', lens.length > 1 ? lens.join(' and ') + ' letters' : lens[0] + ' letters');
+      wordEl.append(blanks, count);
+      fitHint();
     }
   } else if (st.phase === 'choosing') {
     wordEl.textContent = isDrawer ? 'Pick a word!' : 'Get ready…';
@@ -845,8 +862,29 @@ function endStroke() {
   cur = null;
 }
 
+// Apple Pencil: a palm resting on the iPad touches the board before the pencil does.
+// So the pencil always wins: it replaces a finger stroke in progress, and for a few
+// seconds after the pencil was last used, fingers don't draw at all.
+let penAt = 0;
+const PALM_MS = 3000;
+function dropFingerStroke() {
+  // The palm's stroke is removed everywhere, the same way Undo does it.
+  flush();
+  const i = S.ops.lastIndexOf(cur.op);
+  if (i === S.ops.length - 1) { S.ops.pop(); renderAll(); send({ type: 'draw', op: { t: 'u' } }); }
+  try { board.releasePointerCapture(cur.pid); } catch { /* ignore */ }
+  cur = null;
+}
+
 board.addEventListener('pointerdown', (e) => {
-  if (!canDraw() || cur) return; // one finger draws; extra fingers are ignored
+  if (!canDraw()) return;
+  const pen = e.pointerType === 'pen';
+  if (pen) penAt = Date.now();
+  else if (e.pointerType === 'touch' && Date.now() - penAt < PALM_MS) return; // resting palm
+  if (cur) {
+    if (pen && cur.type !== 'pen') dropFingerStroke();
+    else return; // one finger draws; extra fingers are ignored
+  }
   e.preventDefault();
   const [x, y] = toBoard(e);
   if (S.tool === 'fill') {
@@ -859,7 +897,7 @@ board.addEventListener('pointerdown', (e) => {
   try { board.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   const eraser = S.tool === 'eraser';
   const op = { t: 's', id: Math.random().toString(36).slice(2, 10), c: eraser ? '#ffffff' : S.color, w: SIZES[S.size] * (eraser ? 2 : 1), p: [x, y] };
-  cur = { pid: e.pointerId, op, lx: x, ly: y };
+  cur = { pid: e.pointerId, type: e.pointerType, op, lx: x, ly: y };
   S.ops.push(op);
   drawStroke(op, 0);
   send({ type: 'draw', op: { t: 's', id: op.id, c: op.c, w: op.w, p: [x, y] } });
@@ -867,6 +905,7 @@ board.addEventListener('pointerdown', (e) => {
 board.addEventListener('pointermove', (e) => {
   if (!cur || e.pointerId !== cur.pid) return;
   e.preventDefault();
+  if (cur.type === 'pen') penAt = Date.now();
   const events = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
   const from = cur.op.p.length / 2;
   for (const ev of events.length ? events : [e]) {
@@ -885,6 +924,12 @@ for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   board.addEventListener(t, (e) => { if (cur && e.pointerId === cur.pid) endStroke(); });
 }
 board.addEventListener('contextmenu', (e) => e.preventDefault());
+// iPad Safari can turn a Pencil stroke into a scroll, Scribble handwriting or the text
+// magnifier, which cuts the stroke short. Blocking the touch events on the board stops that;
+// drawing itself uses pointer events, which still arrive.
+for (const t of ['touchstart', 'touchmove']) {
+  board.addEventListener(t, (e) => { if (canDraw()) e.preventDefault(); }, { passive: false });
+}
 
 // ---------- tools ----------
 const paletteEl = $('#palette');
@@ -960,6 +1005,7 @@ if (window.visualViewport) {
   visualViewport.addEventListener('scroll', fitViewport);
 }
 window.addEventListener('resize', fitViewport);
+window.addEventListener('resize', fitHint);
 window.addEventListener('orientationchange', () => setTimeout(fitViewport, 250));
 if (window.ResizeObserver) new ResizeObserver(fitBoard).observe(stage);
 // iOS sometimes scrolls the page when the keyboard opens; snap it back.
