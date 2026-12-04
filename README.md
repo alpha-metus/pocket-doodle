@@ -1,11 +1,13 @@
-# Pocket Doodle + Pocket Ludo
+# Pocket Games
 
-Two multiplayer party games built phone-first, on one server:
+Multiplayer party games built phone-first, on one server. **https://pocket-doodle.onrender.com** opens a tile menu where you pick a game, or type a room code from any game.
 
-- **Pocket Doodle**: draw and guess. **https://pocket-doodle.onrender.com**
-- **Pocket Ludo**: classic Ludo with dice anyone can check. **https://pocket-doodle.onrender.com/ludo**
+- **🧠 Same Brain** (new): everyone types a word at once, then keeps linking the revealed words until the whole group types the same one. `/same-brain`
+- **🤫 Word Smugglers** (new): a group chat where everyone hides a secret odd word. Sneak yours in, catch theirs. `/smugglers`
+- **✏️ Pocket Doodle**: draw and guess. `/doodle`
+- **🎲 Pocket Ludo**: classic Ludo with dice anyone can check. `/ludo`
 
-Open either one on your phone, create a room and share the invite.
+Open one on your phone, create a room and share the invite. Old `/?room=CODE` Doodle links still work.
 
 ## Put it online permanently
 
@@ -66,3 +68,28 @@ Classic Ludo for 2 to 4 players, built around what people complain about in popu
 Rules the host can change: tokens per player (2 to 4), turn timer, auto-move, an extra roll for a knock-out or getting home, three 6s in a row ending your turn, leaving the yard on a 1 or a 6, and playing on for 2nd and 3rd place. Start squares and star squares are safe.
 
 Files: `ludo-server.js` (rules and rooms, WebSocket at `/ludo-ws`), `public/ludo.html`, `public/ludo-app.js`, `public/ludo.css`, `public/fair-dice.js` (the in-browser checker).
+
+## Same Brain (2 to 12 players, co-op)
+
+1. Two random words appear. Everyone secretly types one word that links them.
+2. All words are revealed at once. Each player gets +1 for every other player who typed the same word (case, accents and simple plurals are ignored).
+3. Next round, the prompt is every word that was just revealed. Link them all.
+4. When everyone types the same word, the group wins and each player gets +5. Otherwise it ends after the set number of rounds.
+
+No word can be used twice in a game. The host sets rounds (5 to 15) and thinking time (20 to 90 seconds). The round reveals early once everyone has locked in, and players whose phone drops aren't waited for.
+
+## Word Smugglers (3 to 10 players, bluffing)
+
+Everyone chats about a topic (like "Plan a group trip to Goa"). Each player gets a different secret odd word, like "penguin" or "karaoke", shown only on their own phone.
+
+- Use your word in a message and don't get caught: **+3**.
+- Accuse someone and guess their word correctly: **+2**. Guess wrong: **−1**. Two accusations per round.
+- A round ends when time runs out or everyone has been caught. Then every word, and the line it was hidden in, is revealed.
+
+Your word counts as soon as it appears as a whole word (plurals too). Secret words are never sent to other players' phones, chat is rate-limited, and people who join mid-round get chat history and a word from the next round.
+
+## How the code fits together
+
+- `server.js`: static files, the tile menu, `/api/find?code=` (finds which game a room code belongs to), and one WebSocket path per game.
+- `party-core.js`: shared rooms for the newer games: codes, joining, reconnecting, host hand-over, settings, reactions and timers. Each game only adds its rules (`same-brain.js`, `word-smugglers.js`).
+- `public/party-client.js` + `public/party.css`: the shared phone screens (home, lobby, invite/QR, timer, final scores). Each game adds its own screen (`same-brain-app.js`, `smugglers-app.js`).

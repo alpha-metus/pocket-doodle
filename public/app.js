@@ -300,7 +300,7 @@ $('#code-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') joi
 function inviteLink(code) {
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const base = S.publicBase || (local && S.lanBase ? S.lanBase : location.origin);
-  return `${base}/?room=${code}`;
+  return `${base}/doodle?room=${code}`;
 }
 
 function loadInfo() {

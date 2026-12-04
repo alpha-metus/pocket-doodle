@@ -1,7 +1,7 @@
 {
-  "name": "Pocket Doodle",
-  "short_name": "Doodle",
-  "description": "Draw, guess & laugh with friends — built for phones.",
+  "name": "Pocket Games",
+  "short_name": "Pocket Games",
+  "description": "Party games for phones: draw & guess, fair-dice Ludo, Same Brain and Word Smugglers.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",

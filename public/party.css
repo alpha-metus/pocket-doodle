@@ -1,0 +1,141 @@
+/* Shared look for the newer party games (Same Brain, Word Smugglers). Builds on style.css. */
+.back-link { align-self: flex-start; color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; padding: 6px 2px; }
+.back-link:active { color: var(--text); }
+.why h3 { margin: 0 0 8px; font-size: 16px; }
+.why ul, .rules-card ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--muted); }
+.why b { color: var(--text); }
+.rules-card { margin-top: 12px; }
+.rules-card ul { margin-top: 8px; }
+.rules-card li::before { content: "• "; color: var(--accent); }
+
+.headline {
+  font-weight: 900; font-size: clamp(16px, 4.6vw, 22px); line-height: 1.2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.game-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.react-row { flex: none; display: flex; justify-content: space-between; gap: 4px; }
+.react-row button { flex: 1; height: 40px; border: 0; border-radius: 12px; background: var(--panel); font-size: 20px; }
+.react-row button:active { transform: scale(.92); background: var(--panel2); }
+body.compact .react-row { display: none; }
+
+/* A scrolling middle and a pinned bottom, shared by both games. */
+.pg { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 640px; margin: 0 auto; }
+.pg-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+.pg-foot { flex: none; padding: 8px 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+.row-form { display: flex; gap: 8px; }
+.row-form .field { flex: 1; min-width: 0; }
+.row-form .btn { flex: none; }
+.faces { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.face { position: relative; width: 44px; text-align: center; font-size: 11px; color: var(--muted); }
+.face .av { font-size: 26px; line-height: 1.15; filter: grayscale(1); opacity: .45; transition: .2s; }
+.face.done .av { filter: none; opacity: 1; }
+.face.done::after { content: "✓"; position: absolute; top: -2px; right: 2px; background: var(--good); color: #062; font-weight: 900; font-size: 11px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; }
+.face .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.face.me .nm { color: var(--accent); font-weight: 700; }
+.wait-note { text-align: center; color: var(--muted); margin: 0; font-size: 14px; }
+
+/* ---------- Same Brain ---------- */
+.sb-prompt { text-align: center; }
+.sb-hint { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip {
+  background: var(--panel2); border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 18px;
+  text-transform: lowercase; animation: popIn .35s backwards;
+}
+.chips.two .chip { font-size: 24px; padding: 10px 18px; }
+.chips.two .plus { align-self: center; font-size: 22px; color: var(--muted); font-weight: 900; }
+@keyframes popIn { from { transform: scale(.4); opacity: 0; } }
+.sb-locked { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border-radius: 12px; padding: 8px 8px 8px 14px; }
+.sb-locked b { color: var(--accent); font-size: 18px; word-break: break-word; }
+.meter { background: var(--panel); border-radius: 12px; padding: 10px 14px; }
+.meter-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+.meter-bar { height: 12px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.meter-bar div { height: 100%; background: linear-gradient(90deg, var(--secret), var(--accent)); border-radius: 99px; transition: width .6s cubic-bezier(.2, 1.4, .4, 1); }
+.groups { display: flex; flex-direction: column; gap: 8px; }
+.group { background: var(--panel); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; animation: popIn .35s backwards; }
+.group.match { box-shadow: inset 0 0 0 2px var(--good); }
+.group.mine { background: var(--panel2); }
+.group .gw { flex: 1; min-width: 0; font-weight: 800; font-size: 19px; word-break: break-word; text-transform: lowercase; }
+.group .who { font-size: 22px; letter-spacing: -2px; text-align: right; }
+.group .pts { flex: none; color: var(--good); font-weight: 900; }
+.solved-banner { text-align: center; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, var(--secret), #ff8fd1 60%, var(--accent)); color: #241245; animation: popIn .5s; }
+.solved-banner .big { font-size: 30px; font-weight: 900; }
+.history { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.history .h { display: flex; gap: 8px; }
+.history .h b { color: var(--text); flex: none; }
+.chain { display: flex; flex-direction: column; gap: 6px; text-align: left; margin-bottom: 12px; font-size: 14px; max-height: 30vh; overflow-y: auto; }
+.chain .h { background: var(--panel2); border-radius: 10px; padding: 6px 10px; }
+.chain .h b { color: var(--accent); }
+
+/* ---------- Word Smugglers ---------- */
+.ws-secret {
+  flex: none; margin: 0 12px; display: flex; align-items: center; gap: 10px; border: 0; width: calc(100% - 24px);
+  background: #3a2a6b; border-radius: 12px; padding: 8px 12px; text-align: left; min-height: 50px;
+}
+.ws-secret .lbl { font-size: 12px; color: #cdb8ff; }
+.ws-secret .sw { font-weight: 900; font-size: 20px; letter-spacing: 1px; color: #fff; }
+.ws-secret .sw.hidden-word { color: #8f7cc6; letter-spacing: 4px; }
+.ws-secret .st { margin-left: auto; font-size: 13px; font-weight: 700; text-align: right; }
+.ws-secret.ok { background: #1f4d3a; }
+.ws-secret.ok .st { color: var(--good); }
+.ws-secret.bust { background: #5a2330; }
+.ws-secret.bust .st { color: #ffb3b3; }
+.chat { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.chat .empty { text-align: center; color: var(--muted); font-size: 14px; margin: auto 0; padding: 30px 10px; }
+.msg { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; animation: popIn .2s backwards; }
+.msg .av { font-size: 24px; flex: none; line-height: 1; }
+.msg .bub { background: var(--panel); border-radius: 14px 14px 14px 4px; padding: 6px 10px; -webkit-user-select: text; user-select: text; word-break: break-word; }
+.msg .by { font-size: 12px; font-weight: 700; color: var(--muted); }
+.msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+.msg.mine .bub { background: var(--panel2); border-radius: 14px 14px 4px 14px; }
+.msg mark { background: var(--secret); color: #1b0f3d; border-radius: 4px; padding: 0 2px; }
+.sys { align-self: center; text-align: center; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--panel); max-width: 94%; }
+.sys.caught { background: #5a2330; color: #ffd3d3; }
+.sys.miss { color: var(--muted); }
+.ws-actions { display: flex; gap: 8px; }
+.ws-actions .btn { flex: 1; }
+.btn.accuse { background: #5a2330; color: #ffd3d3; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.pick { border: 0; background: var(--panel2); border-radius: 12px; padding: 8px 4px; }
+.pick .av { font-size: 28px; }
+.pick .nm { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick.on { box-shadow: inset 0 0 0 3px var(--accent); }
+.accuse-sheet .field { margin-bottom: 10px; text-align: center; font-size: 18px; }
+.accuse-sheet p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.results { display: flex; flex-direction: column; gap: 8px; }
+.res { background: var(--panel); border-radius: 12px; padding: 10px 12px; animation: popIn .35s backwards; }
+.res-top { display: flex; align-items: center; gap: 8px; }
+.res-top .av { font-size: 24px; }
+.res-top .nm { font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res-top .wd { background: var(--secret); color: #1b0f3d; border-radius: 8px; padding: 2px 8px; font-weight: 900; }
+.res .line { margin-top: 6px; font-size: 14px; color: var(--muted); font-style: italic; word-break: break-word; }
+.res .verdict { margin-top: 4px; font-size: 14px; font-weight: 700; }
+.res.win { box-shadow: inset 0 0 0 2px var(--good); }
+.res.win .verdict { color: var(--good); }
+.res.bust .verdict { color: #ffb3b3; }
+.res.none .verdict { color: var(--muted); }
+
+/* ---------- hub ---------- */
+.hub { max-width: 760px; }
+.hub .logo { font-size: 46px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.tile {
+  position: relative; display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text);
+  border-radius: 18px; padding: 16px; min-height: 120px; overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: transform .12s;
+}
+.tile:active { transform: scale(.97); }
+.tile .ico { font-size: 54px; line-height: 1; flex: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+.tile h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+.tile .badge ~ div h2 { padding-right: 46px; }
+.tile p { margin: 0; font-size: 14px; opacity: .92; }
+.tile .meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; }
+.tile .meta span { background: rgba(0, 0, 0, .25); border-radius: 999px; padding: 3px 9px; }
+.tile .badge { position: absolute; top: 10px; right: 10px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 900; border-radius: 999px; padding: 3px 8px; letter-spacing: .5px; }
+.t-doodle { background: linear-gradient(135deg, #ff7a59, #ff4f8b); }
+.t-ludo { background: linear-gradient(135deg, #2f9e6f, #2b6fd6); }
+.t-brain { background: linear-gradient(135deg, #8a5cff, #e45ad8); }
+.t-smug { background: linear-gradient(135deg, #3a3f6b, #a2485c); }
+.code-card { display: flex; flex-direction: column; gap: 10px; }
+.code-card h3 { margin: 0; font-size: 16px; }
+.hub-foot { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 0; }

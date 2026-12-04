@@ -11,7 +11,9 @@ const { spawn } = require('child_process');
 const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 const DEFAULT_WORDS = require('./words');
-const { createLudo } = require('./ludo-server');
+const { createLudo, rooms: ludoRooms } = require('./ludo-server');
+const { createSameBrain } = require('./same-brain');
+const { createWordSmugglers } = require('./word-smugglers');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -637,6 +639,12 @@ function handle(ws, msg) {
 }
 
 // ---------- HTTP ----------
+const PAGES = {
+  '/': '/index.html', '/doodle': '/doodle.html', '/ludo': '/ludo.html',
+  '/same-brain': '/same-brain.html', '/smugglers': '/smugglers.html',
+};
+const GAMES = []; // filled in below, once every game's server exists
+const codeTaken = (code) => GAMES.some((g) => g.rooms().has(code));
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.json': 'application/json',
@@ -664,7 +672,20 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  const rel = url.pathname === '/' ? '/index.html' : url.pathname === '/ludo' ? '/ludo.html' : decodeURIComponent(url.pathname);
+  // Which game a room code belongs to, so one code box on the home page can join any game.
+  if (url.pathname === '/api/find') {
+    const code = String(url.searchParams.get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    const game = GAMES.find((g) => g.rooms().has(code));
+    res.writeHead(game ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(game ? { game: game.id, url: `${game.page}?room=${code}` } : { error: 'not found' }));
+  }
+  // Old Doodle invite links (/?room=CODE) still work.
+  if (url.pathname === '/' && url.searchParams.get('room')) {
+    res.writeHead(302, { Location: '/doodle?room=' + encodeURIComponent(url.searchParams.get('room').slice(0, 8)) });
+    return res.end();
+  }
+  const page = PAGES[url.pathname];
+  const rel = page || decodeURIComponent(url.pathname);
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
@@ -674,13 +695,22 @@ const server = http.createServer((req, res) => {
   });
 });
 
-// Two games share one server: Pocket Doodle at /ws and Pocket Ludo at /ludo-ws.
+// All the games share one server, each with its own WebSocket path.
 const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 const ludo = createLudo();
+const sameBrain = createSameBrain({ codeTaken });
+const smugglers = createWordSmugglers({ codeTaken });
+const SOCKETS = { '/ws': wss, '/ludo-ws': ludo.wss, '/same-ws': sameBrain.wss, '/smuggle-ws': smugglers.wss };
+GAMES.push(
+  { id: 'doodle', page: '/doodle', rooms: () => rooms },
+  { id: 'ludo', page: '/ludo', rooms: () => ludoRooms },
+  { id: 'same-brain', page: '/same-brain', rooms: () => sameBrain.rooms },
+  { id: 'smugglers', page: '/smugglers', rooms: () => smugglers.rooms },
+);
 server.on('upgrade', (req, socket, head) => {
   let pathname = '';
   try { pathname = new URL(req.url, 'http://localhost').pathname; } catch { /* bad url */ }
-  const target = pathname === '/ws' ? wss : pathname === '/ludo-ws' ? ludo.wss : null;
+  const target = SOCKETS[pathname] || null;
   if (!target) return socket.destroy();
   target.handleUpgrade(req, socket, head, (ws) => target.emit('connection', ws, req));
 });
