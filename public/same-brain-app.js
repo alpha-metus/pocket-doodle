@@ -144,13 +144,7 @@
     logo: ['Same', 'Brain'],
     tagline: 'Can your whole group think of the same word? Keep linking until you do.',
     minPlayers: 2,
-    how: [
-      ['🧠 Two random words appear.', 'Everyone secretly types one word that links them.'],
-      ['👀 All words are revealed at once.', 'Matching anyone scores points.'],
-      ['🔗 Now link everything that was just said.', 'Round after round, the group drifts toward one word.'],
-      ['🎉 Everyone types the same word?', 'You win together, with a big bonus.'],
-      ['🚫 No repeats.', 'A word that has already come up can’t be used again.'],
-    ],
+    info: '/games/same-brain',
     scoring: [
       'Match other people: +1 for each person who typed your word',
       'Whole group matches: +5 each, and the game is won',

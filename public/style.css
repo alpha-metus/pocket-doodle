@@ -97,12 +97,14 @@ input, textarea { font: inherit; -webkit-user-select: text; user-select: text; }
 .join-row { display: flex; gap: 10px; width: 100%; }
 .code-field { text-transform: uppercase; letter-spacing: 6px; font-weight: 800; text-align: center; }
 .join-row .btn { flex: none; min-width: 88px; }
-.other-game {
-  display: block; text-align: center; color: var(--muted); text-decoration: none; padding: 14px 12px;
-  border: 2px dashed var(--line); border-radius: var(--radius); font-size: 15px;
+/* Site bar at the top of each game's start screen: back to the site, and this game's how-to-play page. */
+.app-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -8px 0 4px; }
+.app-nav a {
+  color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px;
+  padding: 8px 12px; border-radius: 999px; background: var(--panel); min-height: 36px; display: inline-flex; align-items: center;
 }
-.other-game b { color: var(--accent); }
-.other-game:active { background: var(--panel); }
+.app-nav a:active { color: var(--text); background: var(--panel2); }
+.app-nav .brand-link b { color: var(--accent); margin-left: 2px; }
 
 /* ---------- lobby ---------- */
 #screen-lobby { flex-direction: column; }

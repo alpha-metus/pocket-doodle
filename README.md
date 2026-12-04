@@ -1,6 +1,6 @@
 # Pocket Games
 
-Multiplayer party games built phone-first, on one server. **https://pocket-doodle.onrender.com** opens a tile menu where you pick a game, or type a room code from any game.
+Multiplayer party games built phone-first, on one server. **https://pocket-doodle.onrender.com** is the website: a home page with a tile for each game (plus a box to join any room by its code). Each tile opens that game's page (`/games/<game>`) with what the game is about, how to play, scoring, tips and a **Play** button that launches it.
 
 - **🧠 Same Brain** (new): everyone types a word at once, then keeps linking the revealed words until the whole group types the same one. `/same-brain`
 - **🤫 Word Smugglers** (new): a group chat where everyone hides a secret odd word. Sneak yours in, catch theirs. `/smugglers`
@@ -90,6 +90,7 @@ Your word counts as soon as it appears as a whole word (plurals too). Secret wor
 
 ## How the code fits together
 
-- `server.js`: static files, the tile menu, `/api/find?code=` (finds which game a room code belongs to), and one WebSocket path per game.
+- `site-pages.js`: the website. All game descriptions, rules and tips live here, and the home page, the game pages and the not-found page are built from them when the server starts. Styles in `public/site.css`; the home page's room-code box is `public/site-app.js`.
+- `server.js`: the website pages, the games' static files, `/api/find?code=` (finds which game a room code belongs to), and one WebSocket path per game.
 - `party-core.js`: shared rooms for the newer games: codes, joining, reconnecting, host hand-over, settings, reactions and timers. Each game only adds its rules (`same-brain.js`, `word-smugglers.js`).
 - `public/party-client.js` + `public/party.css`: the shared phone screens (home, lobby, invite/QR, timer, final scores). Each game adds its own screen (`same-brain-app.js`, `smugglers-app.js`).

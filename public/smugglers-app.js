@@ -231,12 +231,7 @@
     logo: ['Word', 'Smugglers'],
     tagline: 'A group chat where everyone is hiding something. Sneak your word in. Catch theirs.',
     minPlayers: 3,
-    how: [
-      ['💬 Everyone chats about a topic', 'on their phone, like a normal group chat.'],
-      ['🤫 You each get a secret odd word', '(like “penguin” or “karaoke”). Slip it into a message naturally.'],
-      ['🕵️ Spot a word that doesn’t belong?', 'Accuse that player and guess their word.'],
-      ['🎭 Everyone is smuggling', 'so the chat gets gloriously weird. Bluff, distract, and play it cool.'],
-    ],
+    info: '/games/smugglers',
     scoring: [
       'Smuggle your word and nobody catches you: +3',
       'Catch someone (right player and right word): +2',

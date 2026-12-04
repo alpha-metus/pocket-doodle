@@ -14,6 +14,7 @@ const DEFAULT_WORDS = require('./words');
 const { createLudo, rooms: ludoRooms } = require('./ludo-server');
 const { createSameBrain } = require('./same-brain');
 const { createWordSmugglers } = require('./word-smugglers');
+const { buildPages } = require('./site-pages');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -639,10 +640,17 @@ function handle(ws, msg) {
 }
 
 // ---------- HTTP ----------
+// The games themselves (static files).
 const PAGES = {
-  '/': '/index.html', '/doodle': '/doodle.html', '/ludo': '/ludo.html',
+  '/doodle': '/doodle.html', '/ludo': '/ludo.html',
   '/same-brain': '/same-brain.html', '/smugglers': '/smugglers.html',
 };
+// The website around them: home page and one page per game, built once from site-pages.js.
+const SITE = buildPages();
+function sendHtml(res, status, html) {
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+  res.end(html);
+}
 const GAMES = []; // filled in below, once every game's server exists
 const codeTaken = (code) => GAMES.some((g) => g.rooms().has(code));
 const MIME = {
@@ -684,12 +692,23 @@ const server = http.createServer((req, res) => {
     res.writeHead(302, { Location: '/doodle?room=' + encodeURIComponent(url.searchParams.get('room').slice(0, 8)) });
     return res.end();
   }
+  const sitePath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
+  if (SITE.pages.has(sitePath)) return sendHtml(res, 200, SITE.pages.get(sitePath));
+  if (sitePath === '/games') {
+    res.writeHead(302, { Location: '/#games' });
+    return res.end();
+  }
   const page = PAGES[url.pathname];
-  const rel = page || decodeURIComponent(url.pathname);
+  let rel;
+  try { rel = page || decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+    if (err) {
+      if (!path.extname(url.pathname)) return sendHtml(res, 404, SITE.notFound);
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      return res.end('Not found');
+    }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(data);
   });

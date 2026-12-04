@@ -37,7 +37,10 @@ window.Party = (cfg) => {
   app.innerHTML = `
   <section id="screen-home" class="screen active">
     <div class="home">
-      <a class="back-link" href="/">← All games</a>
+      <nav class="app-nav" aria-label="Site">
+        <a class="brand-link" href="/">← Pocket<b>Games</b></a>
+        <a href="${cfg.info}">📖 How to play</a>
+      </nav>
       <div class="logo">${cfg.logo[0]}<span>${cfg.logo[1]}</span></div>
       <p class="tagline"></p>
       <div class="card home-card">
@@ -55,7 +58,6 @@ window.Party = (cfg) => {
           <button id="join-btn" class="btn" type="button">Join</button>
         </div>
       </div>
-      <div class="card why"><h3>How to play</h3><ul id="how"></ul></div>
     </div>
   </section>
 
@@ -120,11 +122,6 @@ window.Party = (cfg) => {
   <div id="toast" class="toast" hidden></div>`;
 
   $('.tagline').textContent = cfg.tagline;
-  for (const [head, text] of cfg.how) {
-    const li = el('li');
-    li.append(el('b', null, head + ' '), document.createTextNode(text));
-    $('#how').append(li);
-  }
   for (const line of cfg.scoring) $('#scoring').append(el('li', null, line));
 
   // ---------- small helpers ----------

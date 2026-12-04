@@ -1,9 +1,5 @@
 /* Shared look for the newer party games (Same Brain, Word Smugglers). Builds on style.css. */
-.back-link { align-self: flex-start; color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; padding: 6px 2px; }
-.back-link:active { color: var(--text); }
-.why h3 { margin: 0 0 8px; font-size: 16px; }
-.why ul, .rules-card ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--muted); }
-.why b { color: var(--text); }
+.rules-card ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--muted); }
 .rules-card { margin-top: 12px; }
 .rules-card ul { margin-top: 8px; }
 .rules-card li::before { content: "• "; color: var(--accent); }
@@ -114,28 +110,3 @@ body.compact .react-row { display: none; }
 .res.win .verdict { color: var(--good); }
 .res.bust .verdict { color: #ffb3b3; }
 .res.none .verdict { color: var(--muted); }
-
-/* ---------- hub ---------- */
-.hub { max-width: 760px; }
-.hub .logo { font-size: 46px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
-.tile {
-  position: relative; display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text);
-  border-radius: 18px; padding: 16px; min-height: 120px; overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: transform .12s;
-}
-.tile:active { transform: scale(.97); }
-.tile .ico { font-size: 54px; line-height: 1; flex: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
-.tile h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
-.tile .badge ~ div h2 { padding-right: 46px; }
-.tile p { margin: 0; font-size: 14px; opacity: .92; }
-.tile .meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; }
-.tile .meta span { background: rgba(0, 0, 0, .25); border-radius: 999px; padding: 3px 9px; }
-.tile .badge { position: absolute; top: 10px; right: 10px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 900; border-radius: 999px; padding: 3px 8px; letter-spacing: .5px; }
-.t-doodle { background: linear-gradient(135deg, #ff7a59, #ff4f8b); }
-.t-ludo { background: linear-gradient(135deg, #2f9e6f, #2b6fd6); }
-.t-brain { background: linear-gradient(135deg, #8a5cff, #e45ad8); }
-.t-smug { background: linear-gradient(135deg, #3a3f6b, #a2485c); }
-.code-card { display: flex; flex-direction: column; gap: 10px; }
-.code-card h3 { margin: 0; font-size: 16px; }
-.hub-foot { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 0; }
