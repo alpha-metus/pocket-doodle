@@ -1,0 +1,198 @@
+/* The games themselves, in the website's "sealed" look. Loaded last on every game page, after
+   style.css (and party.css / ludo.css), so it only restyles: no layout the game scripts rely on changes.
+   - The start screen is the game's envelope: its colour with the security tint, and a paper ticket to fill in.
+   - Lobby and play happen on the envelope's pale tint, with paper cards edged in ink.
+   - Vermilion is the action (Create, Join, Send, your turn); ink is for type and edges.
+   - Familjen Grotesk for text, Martian Mono for room codes, timers and labels. */
+
+:root {
+  --ink: #1c1426;
+  --ink-soft: #4b3f58;
+  --paper: #fffaf2;
+  --seal: #e8452a;
+  --seal-btn: #c9351c;
+  --sans: "Familjen Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --tint: repeating-linear-gradient(135deg, rgba(0, 0, 0, .06) 0 1.5px, transparent 1.5px 7px),
+          repeating-linear-gradient(45deg, rgba(255, 255, 255, .09) 0 1.5px, transparent 1.5px 7px);
+
+  /* the shared game variables, remapped */
+  --bg: var(--c-tint, #fdefcc);
+  --panel: var(--paper);
+  --panel2: #f1e8da;
+  --line: rgba(28, 20, 38, .22);
+  --text: var(--ink);
+  --muted: #5b4f67;
+  --accent: var(--seal-btn);
+  --accent-ink: #fff;
+  --hot: #b0230d;
+  --good: #0c7a57;
+  --secret: #f7b32b;
+  --edge: 2px solid var(--ink);
+}
+.t-doodle { --c: #f7b32b; --c-deep: #d8921a; --c-tint: #fdefcc; --on: var(--ink); }
+.t-brain  { --c: #f06fa5; --c-deep: #d24f88; --c-tint: #fde1ee; --on: var(--ink); }
+.t-smug   { --c: #0e6e6a; --c-deep: #0a5451; --c-tint: #d4ece8; --on: #fffaf2; }
+.t-ludo   { --c: #2448c9; --c-deep: #1a36a0; --c-tint: #dde4fb; --on: #fffaf2;
+            --c0: #e8452a; --c1: #139a7e; --c2: #f2b01e; --c3: #2f5fe0; }
+
+body { font-family: var(--sans); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- controls ---------- */
+.btn { border: var(--edge); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; letter-spacing: -.01em; }
+.btn.primary { background: var(--seal-btn); color: #fff; box-shadow: 0 3px 0 var(--ink); }
+.btn.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn.ghost { background: transparent; border: var(--edge); }
+.btn:disabled { opacity: .5; }
+.icon-btn { color: var(--ink); }
+.icon-btn:active { background: rgba(28, 20, 38, .08); }
+.field { background: #fff; color: var(--ink); border: 2px solid rgba(28, 20, 38, .35); border-radius: 12px; }
+.field:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(201, 53, 28, .25); }
+.field::placeholder { color: #8a7f94; }
+.card { background: var(--paper); border: var(--edge); border-radius: 16px; }
+code { background: var(--panel2); color: var(--ink); font-family: var(--mono); }
+.check input { accent-color: var(--seal-btn); }
+
+/* ---------- start screen: the game's envelope ---------- */
+#screen-home { background: var(--tint), var(--c); color: var(--on); }
+.logo { font-family: var(--sans); font-weight: 700; letter-spacing: -.04em; font-size: 48px; color: var(--on); }
+.logo span { color: inherit; transform: none; margin-left: .18em; }
+.tagline { color: var(--on); opacity: .88; font-size: 17px; }
+#screen-home .home > .muted, #screen-home .home > p.small { color: var(--on); opacity: .8; }
+.app-nav a { background: transparent; color: var(--on); border: 2px solid currentColor; font-weight: 700; }
+.app-nav a:active { background: rgba(0, 0, 0, .1); color: var(--on); }
+.app-nav .brand-link b { color: inherit; }
+/* the form is a paper ticket with a dashed tear line along its top */
+.home-card { box-shadow: 0 4px 0 var(--ink); position: relative; }
+.home-card::before {
+  content: ""; position: absolute; left: 14px; right: 14px; top: 9px; border-top: 2px dashed rgba(28, 20, 38, .22); pointer-events: none;
+}
+.home-card .muted { color: var(--muted); }
+.avatar-btn { background: var(--panel2); box-shadow: 0 0 0 2px var(--ink); }
+.or { color: var(--muted); }
+.or::before, .or::after { background: rgba(28, 20, 38, .2); }
+.code-field { font-family: var(--mono); font-weight: 700; letter-spacing: .5em; border-style: dashed; }
+.code-field:focus { border-style: solid; }
+.invite-box b { font-family: var(--mono); letter-spacing: .12em; color: var(--seal-btn); }
+.rules-card { color: var(--ink); }
+.rules-card li::before { color: var(--seal-btn); }
+
+/* ---------- lobby ---------- */
+.room-code-box .muted { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.room-code { font-family: var(--mono); font-weight: 700; color: var(--ink); letter-spacing: .3em; padding-left: .3em; }
+.qr { border: var(--edge); }
+.invite-scope { color: #8a4b00; }
+.invite-scope.online { color: var(--good); }
+.section-title { font-weight: 700; letter-spacing: -.02em; }
+.pcard { background: var(--paper); border: var(--edge); }
+.pcard.me { box-shadow: 0 0 0 2px var(--seal-btn); }
+.stepper button { background: var(--paper); border: var(--edge); color: var(--ink); }
+.stepper .val { font-family: var(--mono); font-size: 16px; }
+.lobby-foot { background: linear-gradient(transparent, var(--bg) 30%); }
+
+/* ---------- playing ---------- */
+.t-bg { stroke: rgba(28, 20, 38, .14); }
+.t-fg { stroke: var(--ink); }
+.timer span { font-family: var(--mono); font-size: 13px; }
+.timer.urgent .t-fg { stroke: var(--seal-btn); }
+.round-label { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.word { font-weight: 700; letter-spacing: 0; }
+.word .blanks { font-family: var(--mono); }
+.word .len { background: var(--ink); color: var(--paper); font-family: var(--sans); }
+.word.known { color: var(--good); }
+.board-wrap { box-shadow: 0 0 0 2px var(--ink), 0 5px 0 2px rgba(28, 20, 38, .18); }
+.overlay { background: rgba(255, 250, 242, .95); color: var(--ink); }
+.ov h2 { letter-spacing: -.02em; }
+.ov .reveal-word { color: var(--seal-btn); }
+.gains li { background: var(--panel2); }
+.swatch { border-color: rgba(28, 20, 38, .2); }
+.swatch.active { border-color: var(--paper); box-shadow: 0 0 0 2px var(--ink); }
+.tool { background: var(--paper); border: var(--edge); color: var(--ink); }
+.tool.active { background: var(--ink); color: var(--paper); }
+.chip { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .3); }
+.chip .av { background: var(--panel2); }
+.chip.me { box-shadow: 0 0 0 2px var(--seal-btn); }
+.chip.guessed { background: #d6efe3; }
+.chip.guessed .sc { color: #0a5a3f; }
+.chip.drawing .av { background: var(--c, var(--seal)); }
+.msg.close { color: #8a4b00; }
+.msg.secret { color: #0e6e6a; }
+.composer .field { border-radius: 999px; }
+.send-btn { background: var(--seal-btn); color: #fff; box-shadow: 0 2px 0 var(--ink); }
+.react-pop { background: var(--paper); border: var(--edge); box-shadow: 0 6px 0 rgba(28, 20, 38, .15); }
+.react-pop button:active { background: var(--panel2); }
+.menu { background: var(--paper); border: var(--edge); box-shadow: 0 8px 0 rgba(28, 20, 38, .15); }
+.menu button { color: var(--ink); }
+.menu button:active { background: var(--panel2); }
+.menu .danger { color: var(--hot); }
+.modal { background: rgba(28, 20, 38, .55); }
+.sheet { background: var(--paper); border: var(--edge); border-bottom: 0; color: var(--ink); }
+.sheet h2 { letter-spacing: -.02em; }
+.pod .block { color: var(--ink); border: var(--edge); border-bottom: 0; font-family: var(--mono); }
+.pod.p1 .block { background: #f7b32b; }
+.pod.p2 .block { background: #dcd5e6; }
+.pod.p3 .block { background: #eba57c; }
+.toast { background: var(--ink); color: var(--paper); }
+
+/* ---------- Same Brain and Word Smugglers ---------- */
+.react-row button { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .25); }
+.react-row button:active { background: var(--panel2); }
+.face.done::after { background: var(--good); color: #fff; }
+.face.me .nm { color: var(--seal-btn); }
+.chips .chip { border: var(--edge); border-radius: 10px; font-family: var(--sans); }
+.sb-locked { background: var(--paper); border: var(--edge); }
+.sb-locked b { color: var(--seal-btn); }
+.meter { background: var(--paper); border: var(--edge); }
+.meter-bar { background: var(--panel2); }
+.meter-bar div { background: var(--c, var(--seal)); transition-timing-function: cubic-bezier(.2, .8, .2, 1); }
+.group { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .25); }
+.group.match { box-shadow: 0 0 0 2px var(--good); }
+.group.mine { background: var(--panel2); }
+.solved-banner { background: var(--tint), var(--c, var(--seal)); color: var(--on, var(--ink)); border: var(--edge); }
+.chain .h { background: var(--panel2); }
+.chain .h b { color: var(--seal-btn); }
+
+/* the smuggled word is a sealed slip: ink until you've passed it off, teal when it's through, red when caught */
+.ws-secret { background: var(--ink); color: var(--paper); border: var(--edge); }
+.ws-secret .lbl { color: #6fe0d1; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+.ws-secret .st { white-space: nowrap; }
+.ws-secret .sw { color: var(--paper); font-weight: 700; letter-spacing: .02em; }
+.ws-secret .sw.hidden-word { color: #8a7f94; font-family: var(--mono); }
+.ws-secret.ok { background: #0e6e6a; }
+.ws-secret.ok .st { color: #bff3e6; }
+.ws-secret.bust { background: var(--seal-btn); }
+.ws-secret.bust .st { color: #ffe1d8; }
+.msg .bub { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .18); color: var(--ink); }
+.msg.mine .bub { background: var(--c, var(--panel2)); color: var(--on, var(--ink)); border-color: transparent; }
+.msg mark, .res-top .wd { background: #f7b32b; color: var(--ink); }
+.sys { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .18); }
+.sys.caught { background: var(--seal-btn); color: #fff; border-color: transparent; }
+.btn.accuse { background: var(--ink); color: var(--paper); }
+.pick { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .25); }
+.pick.on { box-shadow: 0 0 0 3px var(--seal-btn); }
+.res { background: var(--paper); border: 1.5px solid rgba(28, 20, 38, .2); }
+.res.win { box-shadow: 0 0 0 2px var(--good); }
+.res.bust .verdict { color: var(--hot); }
+
+/* ---------- Pocket Ludo ---------- */
+.fair-btn { background: #0e6e6a; color: var(--paper); border: var(--edge); }
+.room-chip { font-family: var(--mono); letter-spacing: .2em; }
+#lboard { box-shadow: 0 0 0 2px var(--ink), 0 6px 0 2px rgba(28, 20, 38, .18); }
+.seat { background: var(--paper); border-top: 1.5px solid rgba(28, 20, 38, .15); border-right: 1.5px solid rgba(28, 20, 38, .15); border-bottom: 1.5px solid rgba(28, 20, 38, .15); }
+.seat.turn { background: #fff; }
+.turn-panel { background: var(--paper); border: var(--edge); }
+.die { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .1), 0 0 0 3px var(--dc, var(--ink)); }
+.die i { background: var(--ink); }
+.die.ready::after { color: var(--ink); font-family: var(--mono); font-size: 14px; letter-spacing: .08em; }
+.turn-title { letter-spacing: -.02em; }
+.tbar { background: var(--panel2); }
+.tbar div { background: var(--ink); }
+.tbar.urgent div { background: var(--seal-btn); }
+.feed .ev-hit:last-child, .feed .ev-warn:last-child { color: var(--hot); }
+.verify-box { background: var(--panel2); }
+
+/* ---------- motion, kept calm ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
