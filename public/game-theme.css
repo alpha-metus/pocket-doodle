@@ -33,6 +33,7 @@
 .t-doodle { --c: #f7b32b; --c-deep: #d8921a; --c-tint: #fdefcc; --on: var(--ink); }
 .t-brain  { --c: #f06fa5; --c-deep: #d24f88; --c-tint: #fde1ee; --on: var(--ink); }
 .t-smug   { --c: #0e6e6a; --c-deep: #0a5451; --c-tint: #d4ece8; --on: #fffaf2; }
+.t-beat   { --c: #6b45c9; --c-deep: #53339f; --c-tint: #e6dff8; --on: #fffaf2; }
 .t-ludo   { --c: #2448c9; --c-deep: #1a36a0; --c-tint: #dde4fb; --on: #fffaf2;
             --c0: #e8452a; --c1: #139a7e; --c2: #f2b01e; --c3: #2f5fe0; }
 
@@ -191,6 +192,39 @@ code { background: var(--panel2); color: var(--ink); font-family: var(--mono); }
 .tbar.urgent div { background: var(--seal-btn); }
 .feed .ev-hit:last-child, .feed .ev-warn:last-child { color: var(--hot); }
 .verify-box { background: var(--panel2); }
+
+/* ---------- Off-Beat ---------- */
+/* the beat: one big disc that flashes on every beat (--k is 1 on the beat, fading to 0) */
+.ob-stage {
+  --k: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 16px 26px;
+  background: var(--paper); border: var(--edge); border-radius: 20px; text-align: center;
+}
+.ob-disc {
+  position: relative; width: min(64vw, 300px, 42vh); aspect-ratio: 1; border-radius: 50%;
+  background: var(--c); border: 3px solid var(--ink); display: grid; place-items: center;
+  box-shadow: 0 0 0 calc(var(--k) * 22px) rgba(107, 69, 201, .22); will-change: transform;
+}
+.ob-disc::after { /* dims the disc between beats */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c-tint);
+  opacity: calc(.78 - .78 * var(--k)); pointer-events: none;
+}
+.ob-stage:not(.going) .ob-disc::after { opacity: .78; }
+.ob-count { position: relative; z-index: 1; font: 700 clamp(64px, 22vw, 120px)/1 var(--mono); color: var(--ink); }
+.ob-say { margin: 0; font-weight: 700; font-size: 18px; max-width: 24ch; }
+.ob-stage.done .ob-say { color: var(--seal-btn); }
+.ob-hint { margin: 2px 0 10px; text-align: center; font-weight: 700; font-size: 17px; }
+.ob-vote .pick { border: 1.5px solid rgba(28, 20, 38, .25); min-height: 76px; }
+.ob-reveal { display: flex; flex-direction: column; gap: 10px; }
+.ob-reveal .group .gw { text-transform: none; font-size: 17px; }
+.ob-verdict {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 16px 16px; text-align: center;
+  background: var(--tint), var(--c); color: var(--on); border: var(--edge); border-radius: 18px;
+}
+.ob-who { font-size: 56px; line-height: 1.1; }
+.ob-line { font-weight: 700; font-size: 24px; letter-spacing: -.02em; }
+.ob-bpm { font: 600 12px/1.4 var(--mono); opacity: .9; }
+.ob-result { margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 14px; }
+.ob-verdict.fooled .ob-result { background: #f7b32b; }
 
 /* ---------- motion, kept calm ---------- */
 @media (prefers-reduced-motion: reduce) {

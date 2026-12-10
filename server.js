@@ -14,6 +14,7 @@ const DEFAULT_WORDS = require('./words');
 const { createLudo, rooms: ludoRooms } = require('./ludo-server');
 const { createSameBrain } = require('./same-brain');
 const { createWordSmugglers } = require('./word-smugglers');
+const { createOffBeat } = require('./off-beat');
 const { buildPages } = require('./site-pages');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -643,7 +644,7 @@ function handle(ws, msg) {
 // The games themselves (static files).
 const PAGES = {
   '/doodle': '/doodle.html', '/ludo': '/ludo.html',
-  '/same-brain': '/same-brain.html', '/smugglers': '/smugglers.html',
+  '/same-brain': '/same-brain.html', '/smugglers': '/smugglers.html', '/off-beat': '/off-beat.html',
 };
 // The website around them: home page and one page per game, built once from site-pages.js.
 const SITE = buildPages();
@@ -719,12 +720,14 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 const ludo = createLudo();
 const sameBrain = createSameBrain({ codeTaken });
 const smugglers = createWordSmugglers({ codeTaken });
-const SOCKETS = { '/ws': wss, '/ludo-ws': ludo.wss, '/same-ws': sameBrain.wss, '/smuggle-ws': smugglers.wss };
+const offBeat = createOffBeat({ codeTaken });
+const SOCKETS = { '/ws': wss, '/ludo-ws': ludo.wss, '/same-ws': sameBrain.wss, '/smuggle-ws': smugglers.wss, '/beat-ws': offBeat.wss };
 GAMES.push(
   { id: 'doodle', page: '/doodle', rooms: () => rooms },
   { id: 'ludo', page: '/ludo', rooms: () => ludoRooms },
   { id: 'same-brain', page: '/same-brain', rooms: () => sameBrain.rooms },
   { id: 'smugglers', page: '/smugglers', rooms: () => smugglers.rooms },
+  { id: 'off-beat', page: '/off-beat', rooms: () => offBeat.rooms },
 );
 server.on('upgrade', (req, socket, head) => {
   let pathname = '';

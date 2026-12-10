@@ -192,6 +192,12 @@ function createParty(def) {
   }
 
   function handle(ws, msg) {
+    // Clock sync: the phone sends its time, gets ours back, and works out the offset from the round trip.
+    if (msg.type === 'sync') {
+      const t = Number(msg.t);
+      if (Number.isFinite(t)) send({ ws }, { type: 'sync', t, s: Date.now() });
+      return;
+    }
     if (msg.type === 'create' || msg.type === 'join' || msg.type === 'rejoin') {
       if (ws.player && ws.room) removePlayer(ws.room, ws.player);
     }

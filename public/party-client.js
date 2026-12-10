@@ -27,7 +27,7 @@ window.Party = (cfg) => {
   };
 
   const S = {
-    ws: null, open: false, queue: [], retry: 0, retryTimer: null, state: null, you: null, offset: 0,
+    ws: null, open: false, queue: [], retry: 0, retryTimer: null, state: null, you: null, offset: 0, synced: false, bestRtt: Infinity,
     muted: store.get('pd-muted', false), avatar: store.get('pd-avatar', randInt(AVATARS.length)), name: store.get('pd-name', ''),
     lanBase: null, publicBase: null, overClosed: false, overShown: false,
   };
@@ -39,7 +39,7 @@ window.Party = (cfg) => {
     <div class="home">
       <nav class="app-nav" aria-label="Site">
         <a class="brand-link" href="/">← Pocket<b>Games</b></a>
-        <a href="${cfg.info}">📖 How to play</a>
+        ${cfg.info ? `<a href="${cfg.info}">📖 How to play</a>` : ""}
       </nav>
       <div class="logo">${cfg.logo[0]}<span>${cfg.logo[1]}</span></div>
       <p class="tagline"></p>
@@ -154,6 +154,8 @@ window.Party = (cfg) => {
       updateConn();
       const s = session.get();
       if (s) ws.send(JSON.stringify({ type: 'rejoin', code: s.code, token: s.token }));
+      S.bestRtt = Infinity;
+      syncClock();
       const q = S.queue;
       S.queue = [];
       q.forEach((m) => ws.send(JSON.stringify(m)));
@@ -171,6 +173,19 @@ window.Party = (cfg) => {
       S.retryTimer = setTimeout(connect, Math.min(5000, 300 * Math.pow(1.6, S.retry++)));
     };
     ws.onerror = () => { try { ws.close(); } catch { /* ignore */ } };
+  }
+  // Clock sync: a few quick pings, keeping the one with the shortest round trip. Its offset is
+  // accurate to a few milliseconds, so every phone agrees on when a timer ends (or a beat lands).
+  function syncClock(count = 6) {
+    for (let i = 0; i < count; i++) setTimeout(() => send({ type: 'sync', t: Date.now() }), i * 120);
+  }
+  function onSync(m) {
+    const back = Date.now();
+    const rtt = back - m.t;
+    if (!(rtt >= 0) || rtt > S.bestRtt) return;
+    S.bestRtt = rtt;
+    S.offset = m.s - (m.t + back) / 2;
+    S.synced = true;
   }
   function send(m, queueIfClosed = false) {
     if (S.open && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m));
@@ -207,7 +222,7 @@ window.Party = (cfg) => {
         loadInfo();
         break;
       case 'state': {
-        S.offset = m.now - Date.now();
+        if (!S.synced) S.offset = m.now - Date.now();
         const prev = S.state;
         S.state = m;
         S.you = m.you;
@@ -217,6 +232,7 @@ window.Party = (cfg) => {
         break;
       }
       case 'react': showReaction(m); break;
+      case 'sync': onSync(m); break;
       case 'note': toast(m.text, 3500); break;
       case 'error': setBusy(false); toast(m.message); buzz(40); break;
       case 'rejoinFailed':
@@ -616,6 +632,7 @@ window.Party = (cfg) => {
     isHost: () => !!S.state && S.state.hostId === S.you,
     me: () => player(S.you),
     rerender: render,
+    syncClock,
     refit: fitViewport,
   };
 
