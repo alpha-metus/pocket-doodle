@@ -141,19 +141,6 @@
     });
   }
 
-  // Home: the four envelopes in the hero sink back into the pocket as you scroll, each at its own depth.
-  const hero = $('.hero');
-  const deal = $$('.deal-env');
-  if (hero && deal.length && moving()) {
-    const depth = [34, 62, 46, 78];
-    tasks.push(() => {
-      const h = hero.offsetHeight;
-      if (scrollY > h) return;
-      const p = clamp(scrollY / h, 0, 1);
-      deal.forEach((d, i) => { d.style.translate = `0 ${Math.round(p * depth[i])}px`; });
-    });
-  }
-
   // Game pages: the dashed path between the steps inks in as you read down it.
   const steps = $$('.steps li');
   if (steps.length) {

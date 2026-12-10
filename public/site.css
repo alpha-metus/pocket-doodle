@@ -119,11 +119,13 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .ticket-row { display: flex; gap: 10px; }
 .ticket .btn { min-height: 64px; border-radius: 12px; padding: 0 22px; flex: none; }
 .ticket-stub {
-  position: relative; margin: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-  padding: 18px 0; background: var(--seal-tint); border-radius: 0 16px 16px 0; border-left: 2px dashed rgba(28, 20, 38, .35); margin-left: -1px;
+  /* one line of type running down the stub (in vertical text a flex row runs top to bottom), words spread evenly along it */
+  position: relative; margin: 0; display: flex; flex-direction: row; justify-content: space-evenly; align-items: center;
+  padding: 14px 0; background: var(--seal-tint); border-radius: 0 16px 16px 0; border-left: 2px dashed rgba(28, 20, 38, .35); margin-left: -1px;
   font: 700 11px/1 var(--mono); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; writing-mode: vertical-rl;
 }
-.ticket-stub b { font-size: 15px; color: var(--seal-btn); }
+.ticket-stub b { color: var(--seal-btn); }
+.ticket-stub > * { margin-inline-end: -.14em; } /* cancel the letter-spacing trailing below each word, so the gaps are truly even */
 .ticket .ticket-msg { margin: 12px 0 0; color: #b0230d; font-weight: 700; font-size: 15px; line-height: 1.4; }
 
 .code-field { position: relative; flex: 1; min-width: 0; }
@@ -146,9 +148,11 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .deal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: clamp(40px, 6vw, 72px); }
 .deal-env {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
-  min-height: 104px; padding: 16px 18px 20px; border-radius: 14px 14px 0 0; text-decoration: none;
-  background: var(--tint), var(--c); overflow: hidden;
-  color: var(--on); transform: translateY(14px); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+  min-height: 112px; padding: 16px 18px 26px; border-radius: 14px 14px 0 0; text-decoration: none;
+  /* solid colour and a soft shadow, so they read as lying on top of the hero's pattern, not under it */
+  background: var(--c); overflow: hidden;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), 0 -4px 18px rgba(28, 20, 38, .28);
+  color: var(--on); transform: translateY(8px); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 /* the flap: one flat fold across the top, kept clear of the text */
 .deal-env::before, .mini-env::before {
@@ -490,13 +494,13 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .ticket-stub { transition: transform .35s cubic-bezier(.5, 0, .8, .5), opacity .35s; transform-origin: 0 0; }
 .ticket.torn .ticket-stub { transform: translate(6px, 12px) rotate(7deg); opacity: 0; }
 
-/* the four envelopes rise out of the pocket in turn (scroll then sinks them back: see site-app.js) */
+/* the four envelopes rise out of the pocket in turn, then stay put */
 .intro .deal-env { animation: rise-env .7s cubic-bezier(.2, .8, .2, 1) backwards; }
 .intro .deal-env:nth-child(1) { animation-delay: .55s; }
 .intro .deal-env:nth-child(2) { animation-delay: .63s; }
 .intro .deal-env:nth-child(3) { animation-delay: .71s; }
 .intro .deal-env:nth-child(4) { animation-delay: .79s; }
-@keyframes rise-env { from { transform: translateY(110%); } to { transform: translateY(14px); } }
+@keyframes rise-env { from { transform: translateY(110%); } to { transform: translateY(8px); } }
 
 /* header: on the home page it takes the colour of the envelope you're reading */
 .top { transition: background-color .35s ease, color .35s ease; }
@@ -671,7 +675,7 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
 @media (max-width: 720px) {
   body { font-size: 17px; }
   .deal { gap: 8px; }
-  .deal-env { min-height: 84px; padding: 12px 10px 18px; border-radius: 10px 10px 0 0; }
+  .deal-env { min-height: 92px; padding: 12px 10px 20px; border-radius: 10px 10px 0 0; }
   .deal-name { font-size: 15px; }
   .deal-kind { display: none; }
   .env { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px 16px 24px; border-radius: 18px; }
@@ -693,12 +697,15 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
   .code-cells span { font-size: 24px; }
   .ticket .btn { min-height: 58px; padding: 0 16px; }
   .ticket-stub { font-size: 9px; }
-  .ticket-stub b { font-size: 12px; }
 }
 @media (max-width: 360px) {
   .ticket-row { flex-wrap: wrap; }
   .code-field { flex-basis: 100%; }
   .ticket .btn { width: 100%; }
+  /* four envelopes in a row are too narrow for "Smugglers": stack them two by two */
+  .deal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deal-env { min-height: 64px; }
+  .deal-env:nth-child(-n+2) { border-radius: 10px; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
