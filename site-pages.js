@@ -326,9 +326,9 @@ function envelope(g, i) {
       <div class="env-body">
         <p class="serial">No.${pad2(i + 1)} <span>${esc(g.kind)}</span>${g.isNew ? '<span class="new">New</span>' : ''}</p>
         <h3 class="env-name"><a href="/games/${g.id}">${esc(g.name)}</a></h3>
+        <p class="env-meta">${esc(g.players)} · ${esc(g.time)}</p>
         <p class="env-short">${esc(g.short)}</p>
         <button type="button" class="env-secret"><span class="secret-label">Sealed inside</span><span class="secret-text">${esc(SECRETS[g.id])}</span></button>
-        <p class="env-meta">${esc(g.players)} · ${esc(g.time)}</p>
         <div class="env-actions">
           <a class="btn btn-open" href="${g.play}">Play</a>
           <a class="link-more" href="/games/${g.id}">How to play <span aria-hidden="true">→</span></a>
@@ -381,7 +381,10 @@ function renderHome() {
         <h2 id="games-h">Five games, five kinds of <span class="redact">secret.</span></h2>
         <p>Each one keeps something hidden on someone’s phone until the moment it all comes out.</p>
       </header>
-      <div class="envs">${GAMES.map(envelope).join('')}
+      <div class="envs" id="envs">${GAMES.map(envelope).join('')}
+      </div>
+      <div class="env-pager" role="group" aria-label="Choose a game">
+        ${GAMES.map((g, i) => `<button type="button" class="${g.theme}" aria-controls="envs" aria-label="${esc(g.name)}"${i ? '' : ' aria-current="true"'}></button>`).join('\n        ')}
       </div>
     </div>
   </section>

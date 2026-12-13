@@ -118,6 +118,10 @@
   const top = $('.top');
   const games = $('.games');
   const envs = $$('.env');
+  const envBox = $('.envs');
+  // on phones the envelopes are a row you swipe through rather than a table
+  const swiping = () => !!envBox && envBox.scrollWidth > envBox.clientWidth + 4;
+  let current = 0;   // the envelope you're on in the swipe row
   const themeMeta = $('meta[name="theme-color"]');
   const baseTheme = themeMeta && themeMeta.content;
   const THEME = { 't-doodle': '#f7b32b', 't-brain': '#f06fa5', 't-smug': '#0e6e6a', 't-ludo': '#2448c9', 't-beat': '#6b45c9' };
@@ -129,8 +133,10 @@
       const g = games.getBoundingClientRect();
       let next = '';
       if (g.top <= line && g.bottom >= line) {
-        const under = envs.filter((el) => el.getBoundingClientRect().top <= line).pop();
-        if (under) next = [...under.classList].find((c) => c.startsWith('t-')) || '';
+        // in the swipe row it's the envelope you're on (its dot); a row of the table holds three,
+        // so there the header keeps its own colour
+        const r = envBox.getBoundingClientRect();
+        if (swiping() && r.top <= line && r.bottom >= line) next = [...envs[current].classList].find((c) => c.startsWith('t-')) || '';
       }
       if (next === tone) return;
       if (tone) top.classList.remove(tone);
@@ -184,9 +190,41 @@
     frame();
   }
 
+  // ---------- the swipe row's dots: which envelope you're on, and a tap to jump to one ----------
+  const dots = $$('.env-pager button');
+  if (envBox && dots.length === envs.length) {
+    const sync = () => {
+      const left = envBox.getBoundingClientRect().left + parseFloat(getComputedStyle(envBox).scrollPaddingLeft || 0);
+      let best = 0, d = Infinity;
+      envs.forEach((el, i) => { const x = Math.abs(el.getBoundingClientRect().left - left); if (x < d) { d = x; best = i; } });
+      // at the end of the row the last envelopes can't line up on the left: the last one is yours
+      if (envBox.scrollLeft >= envBox.scrollWidth - envBox.clientWidth - 2) best = envs.length - 1;
+      if (best === current) return;
+      current = best;
+      dots.forEach((b, i) => b.setAttribute('aria-current', i === current ? 'true' : 'false'));
+      if (envs[current].classList.contains('in')) playOnce(envs[current]);
+      onScroll();   // the header follows the envelope in front
+    };
+    let queued = false;
+    envBox.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; sync(); }); } }, { passive: true });
+    dots.forEach((b, i) => b.addEventListener('click', () => {
+      const pad = parseFloat(getComputedStyle(envBox).scrollPaddingLeft || 0);
+      const x = envBox.scrollLeft + envs[i].getBoundingClientRect().left - envBox.getBoundingClientRect().left - pad;
+      envBox.scrollTo({ left: x, behavior: moving() ? 'smooth' : 'auto' });
+    }));
+  }
+
   // ---------- reveals: each kind of thing has its own entrance ----------
   once($$('.redact'), (el) => el.classList.add('in'), { threshold: 0.9 });
-  once(envs, (el) => { el.classList.add('in'); if (html.classList.contains('intro')) el.classList.add('play'); }, { threshold: 0.2 });
+  // the table: each envelope is dealt as you reach it and plays its moment.
+  // the swipe row: all five are dealt together, and each plays its moment when you swipe to it.
+  const played = new Set();
+  const playOnce = (el) => { if (!played.has(el) && html.classList.contains('intro')) { played.add(el); el.classList.add('play'); } };
+  once(envs, (el) => {
+    if (!swiping()) { el.classList.add('in'); playOnce(el); return; }
+    envs.forEach((e) => e.classList.add('in'));
+    playOnce(envs[current]);
+  }, { threshold: 0.2 });
   once($$('.rit li'), (el) => el.classList.add('go'), { threshold: 0.45 });
   once($$('.marks'), (el) => el.classList.add('in'), { threshold: 0.4 });
 

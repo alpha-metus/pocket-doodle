@@ -173,18 +173,21 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .sec-head h2 { font-size: clamp(36px, 4.8vw, 64px); line-height: 1; margin: 0 0 14px; text-wrap: balance; }
 .sec-head p { margin: 0; font-size: 19px; max-width: 52ch; opacity: .78; }
 
-.envs { display: grid; gap: clamp(20px, 3vw, 32px); }
+/* Five envelopes laid out on the table, not stacked: three across, the last two centred under them.
+   Phones and tablets: a row you swipe through, the next envelope peeking in from the right. */
+.envs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(18px, 2vw, 26px); }
 .env {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px);
-  align-items: center; padding: clamp(20px, 3vw, 36px); border-radius: 20px; overflow: hidden;
+  position: relative; grid-column: span 2; display: flex; flex-direction: column; gap: 20px;
+  padding: 18px 18px 22px; border-radius: 18px; overflow: hidden;
   background: var(--tint), var(--c); color: var(--on);
 }
+.env:nth-child(4) { grid-column: 2 / span 2; }
+.env-pager { display: none; }
 .env::before {   /* the flap: a shallow fold across the top, never behind the text */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46px;
   background: rgba(0, 0, 0, .09); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none;
 }
-.env-body { padding-top: 34px; }
-.env:nth-child(even) .env-window { order: 2; }
+.env-body { padding: 0 4px; display: flex; flex-direction: column; flex: 1; }
 .env-window {
   position: relative; z-index: 1; display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden;
   container-type: inline-size; text-decoration: none; color: var(--ink);
@@ -195,16 +198,22 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
   box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .16);
 }
 .env-body { position: relative; z-index: 1; }
-.env-name { font-size: clamp(40px, 4.8vw, 68px); line-height: .95; margin: 14px 0 14px; }
-.env-name a { text-decoration: none; }
-.env-short { font-size: 19px; line-height: 1.45; margin: 0 0 18px; max-width: 40ch; }
+.env-name { font-size: clamp(30px, 2.9vw, 40px); line-height: 1; margin: 14px 0 8px; text-wrap: balance; }
+.env-name a { text-decoration: none; display: inline-block; padding: 7px 0; margin: -7px 0; }   /* a 44px-tall tap target, no change to the layout */
+/* three lines tall whatever the game, so the sealed strips and buttons line up across a row */
+.env-short { font-size: 17px; line-height: 1.45; margin: 0 0 16px; max-width: 40ch; min-height: calc(3 * 1.45em); }
 .env-secret, .g-secret {
   margin: 0 0 18px; padding: 12px 16px; border: 2px dashed currentColor; border-radius: 12px; max-width: 44ch;
   font-weight: 700; font-size: 17px; line-height: 1.35;
 }
 .env-secret .secret-label, .g-secret span { display: block; margin-bottom: 4px; font: 700 11px/1 var(--mono); font-stretch: 87.5%; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
-.env-meta { margin: 0; font: 600 13px/1.4 var(--mono); font-stretch: 87.5%; letter-spacing: .04em; text-transform: uppercase; }
-.env-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 22px; }
+.env-meta { margin: 0 0 14px; opacity: .85; font: 600 13px/1.4 var(--mono); font-stretch: 87.5%; letter-spacing: .04em; text-transform: uppercase; }
+/* the footer: torn along a perforation, Play on the left, the rules on the right */
+.env-actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  margin-top: auto; padding-top: 16px; border-top: 2px dashed color-mix(in srgb, currentColor 35%, transparent);
+}
+.env-secret { margin-bottom: 18px; }
 .env-actions .btn { min-width: 120px; }
 .link-more { font-weight: 700; text-decoration: none; padding: 12px 2px; }
 .link-more span { display: inline-block; transition: transform .15s ease; }
@@ -412,6 +421,7 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .more { background: var(--ink); color: var(--paper); padding: clamp(56px, 7vw, 96px) 0; }
 .more h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1; margin: 0 0 26px; }
 .minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+.more .minis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .mini-env {
   position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 20px; border-radius: 16px; text-decoration: none; overflow: hidden;
   background: var(--tint), var(--c); --flap: 40px; padding-top: 52px;
@@ -534,6 +544,9 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .intro .env { transition: opacity .45s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
 .intro .env:not(.in) { opacity: 0; transform: translateY(70px) rotate(-2.5deg); }
 .intro .env:nth-child(even):not(.in) { transform: translateY(70px) rotate(2.5deg); }
+.intro .env:nth-child(2) { transition-delay: .08s; }
+.intro .env:nth-child(3) { transition-delay: .16s; }
+.intro .env:nth-child(5) { transition-delay: .08s; }
 
 /* each window then plays its game's moment, in order: --d is when the story starts */
 .env.play { --d: .45s; }
@@ -570,8 +583,13 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .bump { animation: bump .36s cubic-bezier(.2, .8, .2, 1); }
 
 /* "Sealed inside" really is sealed: a tinted flap covers the secret until you open it */
-button.env-secret { display: block; width: 100%; text-align: left; font: inherit; font-weight: 700; color: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button.env-secret { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; padding: 10px 14px; width: 100%; text-align: left; font: inherit; font-weight: 700; color: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .secret-text { position: relative; display: block; border-radius: 6px; }
+.env-secret .secret-label { margin: 0; flex: none; }
+.env-secret .secret-text { flex: 1 1 12ch; min-height: 24px; font-size: 16px; }
+/* sealed, the strip is one line tall whatever the secret is, so envelopes in a row stay even */
+.js .env-secret.sealed .secret-text { height: 1.6em; overflow: hidden; }
+.js .env-secret.sealed .secret-text::after { inset: 0; }
 .js .secret-text::after {
   content: "Tap to open"; position: absolute; inset: -2px -4px; border-radius: 6px; display: flex; align-items: center; gap: .6em; padding: 0 10px;
   background: var(--tint), var(--c-deep); color: var(--on);
@@ -708,11 +726,9 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
   .deal-env:nth-child(-n+3) { grid-column: span 2; border-radius: 10px; transform: none; }
   .deal-name { font-size: 15px; }
   .deal-kind { display: none; }
-  .env { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px 16px 24px; border-radius: 18px; }
-  .env:nth-child(even) .env-window { order: 0; }
-  .env-body { padding: 0 6px; }
-  .env-short { font-size: 17px; }
-  .env-actions .btn { flex: 1; max-width: 220px; }
+  .env-name { font-size: 32px; }
+  .env-short { font-size: 16px; }
+  .env-actions .btn { flex: 1; max-width: 200px; }
   .rit li { grid-template-columns: 1fr; }
   .rit-art { grid-row: auto; height: 150px; transform: none; margin-bottom: 14px; }
   .marks { gap: 12px; justify-content: center; }
@@ -727,6 +743,38 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
   .code-cells span { font-size: 24px; }
   .ticket .btn { min-height: 58px; padding: 0 16px; }
   .ticket-stub { font-size: 9px; }
+}
+/* tablets and phones: the swipe row (and the four "More games" on a game page, the same way) */
+@media (max-width: 999px) {
+  /* a row you swipe through: each envelope snaps into place, the next one peeks in from the right */
+  .envs {
+    display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 8px; scroll-padding: 0 var(--gutter);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .envs::-webkit-scrollbar { display: none; }
+  .env, .env:nth-child(4) {
+    flex: 0 0 min(84%, 370px); display: flex; flex-direction: column; gap: 18px;
+    padding: 14px 14px 20px; scroll-snap-align: start;
+  }
+  .intro .env:nth-child(n) { transition-delay: 0s; }
+  /* which envelope you're on: a dot in each game's colour, the current one stretched */
+  .env-pager { display: flex; justify-content: center; margin-top: 6px; }
+  .env-pager button {
+    width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .env-pager button::before {
+    content: ""; width: 9px; height: 9px; border-radius: 999px; background: var(--c); opacity: .5;
+    transition: width .3s cubic-bezier(.2, .8, .2, 1), opacity .3s ease;
+  }
+  .env-pager button[aria-current="true"]::before { width: 26px; opacity: 1; }
+  .more .minis {
+    display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 8px; scroll-padding: 0 var(--gutter); scrollbar-width: none;
+  }
+  .more .minis::-webkit-scrollbar { display: none; }
+  .more .mini-env { flex: 0 0 min(74%, 290px); scroll-snap-align: start; }
 }
 @media (max-width: 360px) {
   .ticket-row { flex-wrap: wrap; }
