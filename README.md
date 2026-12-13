@@ -4,6 +4,7 @@ Multiplayer party games built phone-first, on one server. **https://pocket-doodl
 
 - **🧠 Same Brain** (new): everyone types a word at once, then keeps linking the revealed words until the whole group types the same one. `/same-brain`
 - **🤫 Word Smugglers** (new): a group chat where everyone hides a secret odd word. Sneak yours in, catch theirs. `/smugglers`
+- **🥁 Off-Beat** (new): every phone flashes a beat and everyone taps along on the table. One beat is secretly off; find whose. `/off-beat`
 - **✏️ Pocket Doodle**: draw and guess. `/doodle`
 - **🎲 Pocket Ludo**: classic Ludo with dice anyone can check. `/ludo`
 
@@ -94,4 +95,4 @@ Your word counts as soon as it appears as a whole word (plurals too). Secret wor
 - `server.js`: the website pages, the games' static files, `/api/find?code=` (finds which game a room code belongs to), and one WebSocket path per game.
 - `party-core.js`: shared rooms for the newer games: codes, joining, reconnecting, host hand-over, settings, reactions and timers. Each game only adds its rules (`same-brain.js`, `word-smugglers.js`, `off-beat.js`). It also answers clock-sync pings, so every phone agrees on the time to within a few milliseconds.
 - `public/party-client.js` + `public/party.css`: the shared phone screens (home, lobby, invite/QR, timer, final scores). Each game adds its own screen (`same-brain-app.js`, `smugglers-app.js`, `off-beat-app.js`).
-- `public/game-theme.css`: loaded last on all four game pages; dresses them in the website's sealed look (the game's envelope colour on the start screen, its pale tint while playing, paper cards edged in ink, vermilion buttons). The `t-doodle` / `t-brain` / `t-smug` / `t-ludo` class on `<html>` picks the colour.
+- `public/game-theme.css`: loaded last on all five game pages; dresses them in the website's sealed look (the game's envelope colour on the start screen, its pale tint while playing, paper cards edged in ink, vermilion buttons). The `t-doodle` / `t-brain` / `t-smug` / `t-ludo` / `t-beat` class on `<html>` picks the colour.

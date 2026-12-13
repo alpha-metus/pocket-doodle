@@ -155,7 +155,7 @@
     logo: ['Off', 'Beat'],
     tagline: 'Everyone taps along to the beat on their own phone. One beat is secretly off, and nobody knows whose. Watch hands, find it.',
     minPlayers: 3,
-    info: null,
+    info: '/games/off-beat',
     scoring: [
       'Your phone pulses a beat: tap along on the table, out loud',
       'One player’s beat is a little off. Not even they know',

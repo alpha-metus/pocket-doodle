@@ -171,6 +171,47 @@ const GAMES = [
       'Play with 2 tokens for a quick game',
     ],
   },
+  {
+    id: 'off-beat',
+    play: '/off-beat',
+    name: 'Off-Beat',
+    theme: 't-beat',
+    isNew: true,
+    players: '3–12 players',
+    time: '5–10 min',
+    kind: 'Rhythm game',
+    short: 'Everyone taps along to a beat on their own phone. One beat is secretly off. Find whose.',
+    tagline: 'Everyone taps along to the beat on their phone. One beat is secretly off, and nobody knows whose.',
+    about: [
+      'A game you play with your eyes and hands, not your screen. Every phone flashes a beat and everyone taps along on the table, out loud.',
+      'One player’s beat is secretly a little faster or slower. Nobody is told who, not even them. So you watch everyone’s hands, and your own, and argue about who drifted.',
+      'Each round the difference gets smaller. Round one is easy. By the last round the whole room is squinting at each other.',
+    ],
+    how: [
+      ['Make a room', 'One person taps Play, then Create a room, and shares the code, link or QR code. You need at least 3 players.'],
+      ['Count in', 'Every phone counts down 3, 2, 1 and starts flashing at the same moment. Put your phone flat on the table.'],
+      ['Tap along', 'Tap the beat on the table with your hand, and keep an eye on everyone else’s hands.'],
+      ['Vote', 'When the beat stops, tap whoever you think was off. It could be you.'],
+      ['The reveal', 'See who was off and both of their tempos. The next round starts a little harder.'],
+    ],
+    scoringTitle: 'Scoring',
+    scoring: [
+      ['+2', 'You vote for the off-beat player (yourself included)'],
+      ['+3', 'You were off-beat and most of the room missed you'],
+    ],
+    notes: [
+      'Every phone syncs its clock with the server, so the beats line up to within a few milliseconds',
+      'Not even the off-beat player is told until the reveal',
+      'The beat is silent, so it works in a noisy room or on a video call',
+      'People who join mid-game play from the next round',
+      'The host picks the number of rounds (4–10) and beat length (12–20 seconds)',
+    ],
+    tips: [
+      'Watch hands, not screens',
+      'If your own tapping starts to feel wrong, it might be you',
+      'In late rounds, compare two players side by side',
+    ],
+  },
 ];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -184,6 +225,7 @@ const SECRETS = {
   'same-brain': 'Nobody sees your word until everyone locks in.',
   smugglers: 'Everyone is hiding a different odd word.',
   ludo: 'The dice are sealed before the game and opened at the end.',
+  'off-beat': 'One beat is off, and not even its owner knows.',
 };
 
 // ---------- what you see through each envelope's window: a moment from the game ----------
@@ -210,11 +252,15 @@ const SCENES = {
   ludo: `
       <span class="pl-die"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       <dl class="pl-proof"><div><dt>Roll 14</dt><dd>6</dd></div><div><dt>Sealed</dt><dd>9f2c…e81a</dd></div><div><dt>Opened</dt><dd>✓ matches</dd></div></dl>`,
+  // four phones on a table, pulsing; the third is very slightly faster
+  'off-beat': `
+      <div class="pt-row">${['Ana', 'Raj', 'Mo', 'Lea'].map((n, i) => `<span class="pt-ph${i === 2 ? ' off' : ''}"><i></i><b>${n}</b></span>`).join('')}</div>
+      <p class="pt-q">Who’s off?</p>`,
 };
 const scene = (g) => `<div class="scene sc-${g.id}" aria-hidden="true">${SCENES[g.id]}</div>`;
 
 // ---------- page frame ----------
-const THEME_COLOR = { 't-doodle': '#f7b32b', 't-brain': '#f06fa5', 't-smug': '#0e6e6a', 't-ludo': '#2448c9' };
+const THEME_COLOR = { 't-doodle': '#f7b32b', 't-brain': '#f06fa5', 't-smug': '#0e6e6a', 't-ludo': '#2448c9', 't-beat': '#6b45c9' };
 
 function head(title, description, themeColor = '#e8452a') {
   return `<!DOCTYPE html>
@@ -240,8 +286,8 @@ function head(title, description, themeColor = '#e8452a') {
 </head>`;
 }
 
-// The logo is a wax seal pressed with four pips: one per game.
-const SEAL = '<span class="seal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+// The logo is a wax seal pressed with five pips, like the five on a die: one per game.
+const SEAL = '<span class="seal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
 
 function header() {
   return `
@@ -320,7 +366,7 @@ function renderHome() {
       <div class="hero-copy">
         <p class="serial">Party games for phones · 2–12 players</p>
         <h1>Everyone gets a secret.<br><span class="redact">Then everyone finds out.</span></h1>
-        <p class="hero-lede">Four games played on your own phones, in the same room or on a call. One person makes a room, everyone joins with four letters. No app, no ads, no sign-up.</p>
+        <p class="hero-lede">Five games played on your own phones, in the same room or on a call. One person makes a room, everyone joins with four letters. No app, no ads, no sign-up.</p>
       </div>
       ${TICKET}
     </div>
@@ -332,7 +378,7 @@ function renderHome() {
   <section class="games" id="games" aria-labelledby="games-h">
     <div class="wrap">
       <header class="sec-head">
-        <h2 id="games-h">Four games, four kinds of <span class="redact">secret.</span></h2>
+        <h2 id="games-h">Five games, five kinds of <span class="redact">secret.</span></h2>
         <p>Each one keeps something hidden on someone’s phone until the moment it all comes out.</p>
       </header>
       <div class="envs">${GAMES.map(envelope).join('')}
@@ -394,6 +440,7 @@ const DEMO_LABEL = {
   'same-brain': 'Try it: reveal everyone’s answer',
   smugglers: 'Try it: catch the smuggled word',
   ludo: 'Try it: roll the die',
+  'off-beat': 'Try it: find who is off-beat',
 };
 
 function renderGame(g) {

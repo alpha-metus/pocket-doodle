@@ -120,7 +120,7 @@
   const envs = $$('.env');
   const themeMeta = $('meta[name="theme-color"]');
   const baseTheme = themeMeta && themeMeta.content;
-  const THEME = { 't-doodle': '#f7b32b', 't-brain': '#f06fa5', 't-smug': '#0e6e6a', 't-ludo': '#2448c9' };
+  const THEME = { 't-doodle': '#f7b32b', 't-brain': '#f06fa5', 't-smug': '#0e6e6a', 't-ludo': '#2448c9', 't-beat': '#6b45c9' };
   if (top && games && envs.length) {
     let tone = '';
     tasks.push(() => {
@@ -303,6 +303,28 @@
           dd[1].textContent = `${hex()}…${hex()}`;
           restart(dd[2].parentNode, 'bump');
           return `Rolled a ${n}. The sealed roll matches.`;
+        };
+      },
+      'off-beat'() {
+        // tap: point at the phone that drifted. Tap again: a new round, someone else is off.
+        const phones = $$('.pt-ph', scene), q = $('.pt-q', scene);
+        const name = (p) => $('b', p).textContent;
+        let odd = phones.findIndex((p) => p.classList.contains('off')), caught = false;
+        return () => {
+          if (!caught) {
+            caught = true;
+            phones[odd].classList.add('caught');
+            q.textContent = `${name(phones[odd])} was off! +2`;
+            restart(q, 'bump');
+            return `${name(phones[odd])} was off-beat. Plus 2.`;
+          }
+          caught = false;
+          odd = (odd + 1 + Math.floor(Math.random() * (phones.length - 1))) % phones.length;
+          phones.forEach((p, k) => { p.classList.remove('caught'); p.classList.toggle('off', k === odd); });
+          q.textContent = 'Who’s off?';
+          scene.classList.add('reset'); void scene.offsetWidth; scene.classList.remove('reset');   // every beat starts again together
+          letter.style.setProperty('--d', '0s'); restart(letter, 'play');
+          return 'New round. Watch the four phones: one of them is off the beat.';
         };
       },
     };

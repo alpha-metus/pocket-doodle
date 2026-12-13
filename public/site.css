@@ -28,6 +28,7 @@
 .t-brain  { --c: #f06fa5; --c-deep: #d24f88; --c-tint: #fde1ee; --on: var(--ink); }
 .t-smug   { --c: #0e6e6a; --c-deep: #0a5451; --c-tint: #d4ece8; --on: #fffaf2; }
 .t-ludo   { --c: #2448c9; --c-deep: #1a36a0; --c-tint: #dde4fb; --on: #fffaf2; }
+.t-beat   { --c: #6b45c9; --c-deep: #53339f; --c-tint: #e6dff8; --on: #fffaf2; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; background: var(--ink); }
@@ -35,8 +36,10 @@ body { margin: 0; font: 400 18px/1.55 var(--sans); color: var(--ink); background
 a { color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .games :focus-visible, .more :focus-visible, .foot :focus-visible, .playbar :focus-visible,
-.top.t-smug :focus-visible, .top.t-ludo :focus-visible, .game.t-smug .top :focus-visible, .game.t-ludo .top :focus-visible,
-.t-smug .g-hero :focus-visible, .t-ludo .g-hero :focus-visible, .games .t-smug :focus-visible, .games .t-ludo :focus-visible { outline-color: #fffaf2; }
+.top.t-smug :focus-visible, .top.t-ludo :focus-visible, .top.t-beat :focus-visible,
+.game.t-smug .top :focus-visible, .game.t-ludo .top :focus-visible, .game.t-beat .top :focus-visible,
+.t-smug .g-hero :focus-visible, .t-ludo .g-hero :focus-visible, .t-beat .g-hero :focus-visible,
+.games .t-smug :focus-visible, .games .t-ludo :focus-visible, .games .t-beat :focus-visible { outline-color: #fffaf2; }
 .games .t-doodle :focus-visible, .games .t-brain :focus-visible { outline-color: var(--ink); }
 svg { display: block; }
 .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
@@ -71,17 +74,18 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .game .top { background: var(--c); color: var(--on); }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: -.03em; white-space: nowrap; padding: 8px 0; }
-/* the wax seal: an ink blob pressed with four pips, one per game */
+/* the wax seal: an ink blob pressed with five pips like the five on a die, one per game */
 .seal {
-  width: 34px; height: 34px; flex: none; display: grid; grid-template-columns: repeat(2, 7px); gap: 5px; place-content: center;
+  width: 34px; height: 34px; flex: none; display: grid; grid-template-columns: repeat(3, 6px); grid-template-rows: repeat(3, 6px); gap: 3px; place-content: center;
   background: var(--ink); border-radius: 46% 54% 51% 49% / 53% 45% 55% 47%;
   box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .12);
 }
-.seal i { width: 7px; height: 7px; border-radius: 50%; }
-.seal i:nth-child(1) { background: #f7b32b; }
-.seal i:nth-child(2) { background: #f06fa5; }
-.seal i:nth-child(3) { background: #45c7b9; }
-.seal i:nth-child(4) { background: #7f97ff; }
+.seal i { width: 6px; height: 6px; border-radius: 50%; }
+.seal i:nth-child(1) { background: #f7b32b; grid-area: 1 / 1; }
+.seal i:nth-child(2) { background: #f06fa5; grid-area: 1 / 3; }
+.seal i:nth-child(3) { background: #45c7b9; grid-area: 3 / 1; }
+.seal i:nth-child(4) { background: #7f97ff; grid-area: 3 / 3; }
+.seal i:nth-child(5) { background: #b9a0ff; grid-area: 2 / 2; }
 .top-nav { display: flex; align-items: center; gap: 4px; }
 .top-nav a { font-weight: 700; font-size: 16px; text-decoration: none; padding: 10px 12px; border-radius: 999px; white-space: nowrap; }
 .top-nav .top-join { border: 2px solid currentColor; padding: 8px 14px; }
@@ -144,8 +148,8 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .code-field.bad .code-cells span { border-color: #b0230d; border-style: solid; }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* the four envelopes peeking out of the ink "pocket" below */
-.deal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: clamp(40px, 6vw, 72px); }
+/* the five envelopes peeking out of the ink "pocket" below */
+.deal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: clamp(40px, 6vw, 72px); }
 .deal-env {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
   min-height: 112px; padding: 16px 18px 26px; border-radius: 14px 14px 0 0; text-decoration: none;
@@ -160,7 +164,7 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
   background: rgba(0, 0, 0, .1); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none;
 }
 .deal-env > *, .mini-env > * { position: relative; }
-.deal-name { font-weight: 700; font-size: 20px; letter-spacing: -.02em; line-height: 1.1; }
+.deal-name { font-weight: 700; font-size: clamp(17px, 1.7vw, 20px); letter-spacing: -.02em; line-height: 1.1; }
 .deal-kind { font: 600 11px/1.3 var(--mono); font-stretch: 87.5%; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
 
 /* ---------- home: the games (ink pocket) ---------- */
@@ -249,6 +253,22 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .pl-proof div { display: flex; justify-content: space-between; gap: 2cqw; padding: 2.4cqw 0; border-bottom: .4cqw dashed rgba(28, 20, 38, .4); }
 .pl-proof dt { text-transform: uppercase; letter-spacing: .06em; color: #1a36a0; }
 .pl-proof dd { margin: 0; font-weight: 700; }
+
+.sc-off-beat { background: #221838; color: #fffaf2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6cqw; }
+.pt-row { display: flex; gap: 5cqw; }
+.pt-ph { display: flex; flex-direction: column; align-items: center; gap: 2.4cqw; }
+.pt-ph i {
+  display: grid; place-items: center; width: 15cqw; aspect-ratio: 3 / 5; border-radius: 2.6cqw;
+  background: #3a2c62; box-shadow: inset 0 0 0 .7cqw #120c22; transition: box-shadow .2s ease;
+}
+.pt-ph i::after { content: ""; width: 9cqw; aspect-ratio: 1; border-radius: 50%; background: #b9a0ff; animation: pt-beat .6s linear infinite; }
+.pt-ph.off i::after { animation-duration: .66s; }   /* about 10% slower: they drift apart within a few beats */
+.sc-off-beat.reset .pt-ph i::after { animation: none; }
+.pt-ph b { font: 700 3.6cqw/1 var(--mono); font-stretch: 87.5%; letter-spacing: .06em; text-transform: uppercase; padding: 1cqw 1.6cqw; border-radius: 1cqw; }
+.pt-ph.caught i { box-shadow: inset 0 0 0 .7cqw #120c22, 0 0 0 1.2cqw #f7b32b; }
+.pt-ph.caught b { background: #f7b32b; color: var(--ink); }
+.pt-q { margin: 0; font: 700 7cqw/1 var(--sans); letter-spacing: -.03em; }
+@keyframes pt-beat { 0% { transform: scale(1); opacity: 1; } 35%, 100% { transform: scale(.7); opacity: .3; } }
 
 /* ---------- home: how a game night goes ---------- */
 .ritual { background: var(--tint), #f7b32b; color: var(--ink); padding: clamp(56px, 7vw, 104px) 0; }
@@ -457,6 +477,7 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .home .t-brain .env-window, .game.t-brain .opened-letter, .mini-env.t-brain { view-transition-name: scene-brain; }
 .home .t-smug .env-window, .game.t-smug .opened-letter, .mini-env.t-smug { view-transition-name: scene-smug; }
 .home .t-ludo .env-window, .game.t-ludo .opened-letter, .mini-env.t-ludo { view-transition-name: scene-ludo; }
+.home .t-beat .env-window, .game.t-beat .opened-letter, .mini-env.t-beat { view-transition-name: scene-beat; }
 ::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
 /* the new page washes in over the old one (never a gap where the dark backdrop shows through) */
 ::view-transition-old(root), ::view-transition-old(top) { animation: vt-hold .45s linear both; }
@@ -494,12 +515,13 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .ticket-stub { transition: transform .35s cubic-bezier(.5, 0, .8, .5), opacity .35s; transform-origin: 0 0; }
 .ticket.torn .ticket-stub { transform: translate(6px, 12px) rotate(7deg); opacity: 0; }
 
-/* the four envelopes rise out of the pocket in turn, then stay put */
+/* the five envelopes rise out of the pocket in turn, then stay put */
 .intro .deal-env { animation: rise-env .7s cubic-bezier(.2, .8, .2, 1) backwards; }
 .intro .deal-env:nth-child(1) { animation-delay: .55s; }
 .intro .deal-env:nth-child(2) { animation-delay: .63s; }
 .intro .deal-env:nth-child(3) { animation-delay: .71s; }
 .intro .deal-env:nth-child(4) { animation-delay: .79s; }
+.intro .deal-env:nth-child(5) { animation-delay: .87s; }
 @keyframes rise-env { from { transform: translateY(110%); } to { transform: translateY(8px); } }
 
 /* header: on the home page it takes the colour of the envelope you're reading */
@@ -535,6 +557,11 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.03em;
 .play .pl-proof div { animation: pop .45s calc(var(--d, 0s) + .7s) both; transform-origin: 0 50%; }
 .play .pl-proof div:nth-child(2) { animation-delay: calc(var(--d, 0s) + .9s); }
 .play .pl-proof div:nth-child(3) { animation-delay: calc(var(--d, 0s) + 1.25s); }
+.play .pt-ph { animation: pop .45s calc(var(--d, 0s) + .1s) cubic-bezier(.2, .8, .2, 1) both; }
+.play .pt-ph:nth-child(2) { animation-delay: calc(var(--d, 0s) + .22s); }
+.play .pt-ph:nth-child(3) { animation-delay: calc(var(--d, 0s) + .34s); }
+.play .pt-ph:nth-child(4) { animation-delay: calc(var(--d, 0s) + .46s); }
+.play .pt-q { animation: pop .45s calc(var(--d, 0s) + .8s) both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(.5em) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
@@ -593,7 +620,7 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
 .opened-letter { cursor: pointer; transition: translate .3s ease-out, transform .25s ease; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .opened-letter:active { transform: scale(.98); }
 .opened-letter:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-.t-smug .opened-letter:focus-visible, .t-ludo .opened-letter:focus-visible { outline-color: #fffaf2; }
+.t-smug .opened-letter:focus-visible, .t-ludo .opened-letter:focus-visible, .t-beat .opened-letter:focus-visible { outline-color: #fffaf2; }
 .tap-word::before { content: "tap"; }
 .pd-guess.right { background: var(--ink); color: #f7b32b; }
 .pb-ans li.turn { animation: turn .45s ease both; }
@@ -615,6 +642,7 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
 .opened-letter .pd-guess { top: 5cqw; bottom: auto; border-radius: 3.6cqw 3.6cqw 3.6cqw .8cqw; }
 .opened-letter .sc-smugglers { font-size: 3.9cqw; gap: 1.8cqw; }
 .opened-letter .ps-stamp { top: auto; bottom: 27cqw; }
+.opened-letter .sc-off-beat { gap: 4.5cqw; }
 
 /* rules: the dashed path between steps inks in as you read down it */
 .steps li::after { content: ""; position: absolute; left: 22px; top: 48px; bottom: 4px; border-left: 2px solid var(--ink); transform: scaleY(0); transform-origin: top; transition: transform .6s ease; }
@@ -674,8 +702,10 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
 /* ---------- phones ---------- */
 @media (max-width: 720px) {
   body { font-size: 17px; }
-  .deal { gap: 8px; }
-  .deal-env { min-height: 92px; padding: 12px 10px 20px; border-radius: 10px 10px 0 0; }
+  /* five in a row is too narrow for the names: three across the top, two peeking out of the pocket */
+  .deal { gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .deal-env { grid-column: span 3; min-height: 76px; padding: 12px 12px 20px; border-radius: 10px 10px 0 0; }
+  .deal-env:nth-child(-n+3) { grid-column: span 2; border-radius: 10px; transform: none; }
   .deal-name { font-size: 15px; }
   .deal-kind { display: none; }
   .env { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px 16px 24px; border-radius: 18px; }
@@ -702,10 +732,8 @@ button.env-secret { display: block; width: 100%; text-align: left; font: inherit
   .ticket-row { flex-wrap: wrap; }
   .code-field { flex-basis: 100%; }
   .ticket .btn { width: 100%; }
-  /* four envelopes in a row are too narrow for "Smugglers": stack them two by two */
-  .deal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .deal-env { min-height: 64px; }
-  .deal-env:nth-child(-n+2) { border-radius: 10px; transform: none; }
+  .deal-env { min-height: 64px; padding-left: 9px; padding-right: 9px; }
+  .deal-name { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
